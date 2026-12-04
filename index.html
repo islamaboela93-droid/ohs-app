@@ -746,7 +746,10 @@ async function licFetch(path,opt){const k=(window.OHS_FIREBASE||{}).apiKey;if(!k
     if(st==='active'){await okNow();lset('ohs-lic-reg','1');return true}
     if(st==='inactive'||(st==='none'&&reg())){lset('ohs-lic2','0');await kset('lic2',0);lock();return false}
     return null};
-  if(fresh){return}
+  /* إعادة فحص عند كل فتح وكل 5 دقايق وعند الرجوع للتطبيق (لو في نت) */
+  const recheck=()=>{if(navigator.onLine)check().catch(()=>{})};
+  setInterval(recheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
+  if(fresh){recheck();return}
   if(grace){const r=await check();if(r===false)return;return}
   if(reg()){const r=await check();if(r===true)return;if(r===null&&last&&Date.now()-last<LIC_SRV.graceDays*DAY)return}
   lock();
