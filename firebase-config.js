@@ -1,3 +1,1 @@
-// Fill these from the NEW Firebase project's web app config (not the clinic project).
-// While apiKey is empty, sync stays off and the app works offline as before.
-window.OHS_FIREBASE={apiKey:"",authDomain:"",projectId:"",appId:""};
+window.OHS_FIREBASE={apiKey:"AIzaSyCkgK83MEH8-GqxbSl_8Cl9oCAdp7DPk7c",authDomain:"ohs-app-dfdd0.firebaseapp.com",projectId:"ohs-app-dfdd0",storageBucket:"ohs-app-dfdd0.firebasestorage.app",messagingSenderId:"1027523896821",appId:"1:1027523896821:web:716f4ad76224e47c82ecbc"};
