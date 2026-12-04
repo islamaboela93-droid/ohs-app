@@ -648,7 +648,7 @@ $("rstf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)r
   if(!confirm("سيتم دمج "+arr.length+" منشأة من النسخة الاحتياطية مع الحالية (الأحدث يغلب). متابعة؟"))return;
   let a=0,u=0;
   for(const r of arr){if(!r||!r.id||!r.name)continue;const ex=DB.find(x=>x.id===r.id),{id,...rec}=r;
-   if(ex){if((r.ts||0)>=(ex.ts||0)){await putRec(ex.id,rec);u++}}
+   if(ex){if((r.ts||0)>(ex.ts||0)){await putRec(ex.id,rec);u++}}
    else{await putRec(r.id,rec);a++}}
   const phf2=window.phImport&&Array.isArray(j.ph)?await phImport(j.ph):0;
   $("msg2").textContent="تمت الاستعادة: "+a+" جديدة و"+u+" محدّثة"+(phf2?" (تعذر استيراد "+phf2+" صورة: مساحة التخزين ممتلئة)":"");renderSaved()}
