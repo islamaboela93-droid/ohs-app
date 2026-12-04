@@ -73,7 +73,7 @@ textarea.ta{font:inherit;width:100%;min-height:220px;padding:9px;margin:4px 0 8p
 <div id="root" dir="rtl" lang="ar">
 <div id="top" class="no"><b>استمارة تقييم الصحة المهنية بالمنشآت الصحية</b><div id="sc"></div><div id="bar"><i></i></div>
 <div id="nav"><button id="tA" class="on">التقييم</button><button id="tS">المحفوظة</button><button id="tF">المتابعة</button><button id="tC">المقارنة</button><button id="tT">إحصاء</button></div></div>
-<div id="alr" class="no"></div>
+<div id="alr" class="no"></div><div id="bkr" class="no"></div>
 <main id="app">
 <div id="geon" class="geon" hidden></div>
 <div class="card"><label for="adm">الإدارة الصحية</label><select id="adm"></select><label for="fs">اسم المنشأة (الوحدة)</label><select id="fs"></select><input id="n" placeholder="اكتب اسم المنشأة" hidden autocomplete="off"><label>نوع المنشأة</label><div class="os" id="tp"><button type="button" data-t="u">وحدة</button><button type="button" data-t="h">مستشفى</button></div><label for="mn">اسم مدير المنشأة</label><input id="mn" placeholder="اسم مدير المنشأة" autocomplete="off"><label for="mp">رقم هاتف مدير المنشأة (واتساب)</label><input id="mp" type="tel" inputmode="tel" placeholder="مثال: 01012345678"><label for="d">تاريخ المرور</label><input id="d" type="date"></div>
@@ -87,6 +87,12 @@ textarea.ta{font:inherit;width:100%;min-height:220px;padding:9px;margin:4px 0 8p
 </main>
 <main id="sv" hidden>
 <div class="qw"><input id="q" type="search" placeholder="ابحث باسم المنشأة أو الإدارة" autocomplete="off"><button id="qc" type="button" title="مسح البحث" aria-label="مسح البحث">×</button></div><div class="tb"><button id="ea" type="button">عرض الكل</button><button id="ca" type="button">طي الكل</button></div>
+<details id="xfd" class="card" style="margin:6px 0"><summary style="cursor:pointer;font-weight:700;color:var(--p)">تصفية <span id="xfn"></span></summary>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><label style="flex:1 1 45%;font-size:13px">الدرجة من %<input id="xmin" type="number" min="0" max="100" inputmode="decimal" style="width:100%"></label><label style="flex:1 1 45%;font-size:13px">إلى %<input id="xmax" type="number" min="0" max="100" inputmode="decimal" style="width:100%"></label>
+<label style="flex:1 1 45%;font-size:13px">من تاريخ<input id="xd1" type="date" style="width:100%"></label><label style="flex:1 1 45%;font-size:13px">إلى تاريخ<input id="xd2" type="date" style="width:100%"></label>
+<label style="flex:1 1 100%;font-size:13px">الإدارة<select id="xad" style="width:100%;min-height:40px"></select></label>
+<label style="flex:1 1 100%;font-size:14px"><input id="xov" type="checkbox"> المنشآت المتأخرة في المتابعة فقط</label>
+<button type="button" class="big gh" id="xrs" style="flex:1 1 100%">مسح التصفية</button></div></details>
 <div id="svl"></div>
 <div id="msg2" role="status" style="min-height:24px;margin:4px 0;font-size:14px;color:var(--p);font-weight:700"></div>
 <div class="note" id="dvn" hidden>⚠ التقييمات المحفوظة موجودة على هذا الجهاز فقط. لو بيانات المتصفح اتمسحت هتضيع، فخد نسخة احتياطية بانتظام.</div>
@@ -95,10 +101,11 @@ textarea.ta{font:inherit;width:100%;min-height:220px;padding:9px;margin:4px 0 8p
 <button class="big gh" id="bkup">نسخة احتياطية (تنزيل ملف)</button>
 <input type="file" id="rstf" accept=".json" hidden><button class="big gh" id="rst">استعادة نسخة احتياطية</button>
 <button class="big gh" id="fed">تعديل قوائم المنشآت</button>
+<details id="abt" class="card" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700;color:var(--p)">عن التطبيق</summary><div id="abtb" style="font-size:14px;line-height:1.9;margin-top:6px"></div><button type="button" class="big gh" id="snr">استرجاع النسخة التلقائية الأخيرة (قبل استعادة/مزامنة)</button></details>
 </main>
 <main id="fv" hidden><div class="tb"><button id="fa">كل السلبيات</button><button id="fh">عالية الخطورة فقط</button></div><div class="tb"><button id="fpr" type="button">طباعة كشف متابعة مجمع</button><button id="fwa" type="button">تجميع تذكير للمديرية (واتساب)</button></div><div id="fvl"></div><div id="fm" role="status" style="min-height:24px;margin:4px 0;font-size:14px;color:var(--p);font-weight:700"></div></main><main id="cv" hidden><div id="cvl"></div></main><main id="tv" hidden><div id="tvl"></div></main>
 <div id="rep" hidden></div>
-<input type="file" id="phf" accept="image/*" hidden>
+<input type="file" id="phf" accept="image/*" capture="environment" hidden>
 <div id="phdlg" hidden><div class="box" style="max-width:560px;max-height:86vh;overflow:auto"><h3 id="phdt" style="margin:0 0 6px;color:var(--t)"></h3><div id="phdl"></div><button class="big" id="phpdf">حفظ الألبوم كـ PDF / طباعة</button><button class="big gh" id="phdc">إغلاق</button></div></div>
 <div id="phv" hidden><img id="phvi" alt=""><button class="big gh" id="phvc">إغلاق</button></div>
 <div id="dlg" hidden><div class="box"><h3 style="margin:0;color:var(--t)">من القائم بالمرور؟ (ممكن أكتر من شخص)</h3><div id="chs"><button class="ch">د/ رحاب حسان</button><button class="ch">د/ إسلام أحمد</button></div><button id="ot">+ إضافة اسم آخر</button><div id="oi" hidden><input id="on" placeholder="اكتب الاسم"><button id="ok">إضافة</button></div><button id="cf" class="big">تأكيد وإنشاء التقرير</button></div></div>
@@ -254,13 +261,13 @@ const CMX={},CL={};(()=>{const by={};IH.forEach(x=>{CMX[x.c]=Math.round(((CMX[x.
 const OPEN=new Set();
 
 function renderSaved(){
- const all=sorted(),q=nz($("q").value),L=q?all.filter(r=>nz(r.name).includes(q)||nz(r.adm).includes(q)||(window.rNgs&&rNgs(r).includes(q))):all,G={};
+ const all=sorted(),q=nz($("q").value),L=(q?all.filter(r=>nz(r.name).includes(q)||nz(r.adm).includes(q)||(window.rNgs&&rNgs(r).includes(q))):all).filter(r=>window.XF?XF(r):true),G={};
  L.forEach(r=>{const k=r.adm||"بدون إدارة";(G[k]=G[k]||[]).push(r)});
  $("tS").textContent=`المحفوظة (${all.length})`;
  if(!loaded){$("svl").innerHTML='<div class="empty">جاري التحميل…</div>';return}
  if(!all.length){$("svl").innerHTML='<div class="empty">لا توجد منشآت محفوظة بعد.<br>قيّم منشأة واضغط «حفظ المنشأة».</div>';return}
  if(!L.length){$("svl").innerHTML='<div class="empty">لا توجد نتائج مطابقة للبحث.</div>';return}
- $("svl").innerHTML=(q?`<div class="pc" style="margin:4px 0;color:var(--m);font-size:14px">${L.length} نتيجة</div>`:"")+Object.keys(G).map(a=>{const rs=G[a],avg=rs.reduce((s,r)=>s+tot(r),0)/rs.length/3,op=q||OPEN.has(a);
+ $("svl").innerHTML=(q||(window.XFon&&XFon())?`<div class="pc" style="margin:4px 0;color:var(--m);font-size:14px">${L.length} نتيجة</div>`:"")+Object.keys(G).map(a=>{const rs=G[a],avg=rs.reduce((s,r)=>s+tot(r),0)/rs.length/3,op=q||(window.XFon&&XFon())||OPEN.has(a);
   return`<div class="grp" role="button" tabindex="0" aria-expanded="${op}" data-g="${esc(a)}"><span><span class="ar">${op?"▾":"◂"}</span>${esc(a)}</span><small>${rs.length} منشأة — المتوسط <bdi dir="ltr">${avg.toFixed(1)}%</bdi></small></div>`+(op?rs.map(r=>{const t=tot(r);
   return`<div class="card fac"><div class="nm">${esc(r.name)}${r.t=="h"?' <span class="tag">(مستشفى)</span>':""}${r.a?"":' <span class="tag">(مستورد من إكسل)</span>'}</div><div class="pc"><bdi dir="ltr">${r.nu?"":t+" / 300 — "}${(t/3).toFixed(1)}%</bdi></div><div class="rb"><button data-r="${esc(r.id)}">تقرير</button><button data-his="${esc(r.id)}">سجل الزيارات</button><button data-e="${esc(r.id)}">تعديل</button><button data-p="${esc(r.id)}">📷 الألبوم${window.phc2&&phc2(r.id)?" ("+phc2(r.id)+")":""}</button><button class="dn" data-x="${esc(r.id)}">حذف</button></div>${r.date?`<div class="pc">${fd(r.date)}</div>`:""}</div>`}).join(""):"")}).join("");
 }
@@ -645,8 +652,9 @@ $("bkup").onclick=async()=>{if(!DB.length){$("msg2").textContent="لا توجد 
 $("rst").onclick=()=>$("rstf").click();
 $("rstf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.db;
-  if(!Array.isArray(arr)||!arr.length)throw new Error("bad");
+  if(!Array.isArray(arr)||!arr.length)throw new Error("bad");if(!Array.isArray(j)&&j.app&&j.app!=="ohs")throw new Error("bad");
   if(!confirm("سيتم دمج "+arr.length+" منشأة من النسخة الاحتياطية مع الحالية (الأحدث يغلب). متابعة؟"))return;
+  try{localStorage.setItem("ohs-snap-pre",JSON.stringify({ts:Date.now(),why:"restore",db:localStorage.getItem("ohsdb")}))}catch(_){}
   let a=0,u=0;
   for(const r of arr){if(!r||!r.id||!r.name)continue;const ex=DB.find(x=>x.id===r.id),{id,...rec}=r;
    if(ex){if((r.ts||0)>(ex.ts||0)){await putRec(ex.id,rec);u++}}
@@ -830,7 +838,7 @@ async function phImport(arr){let failed=0;for(const p of arr){if(!p||!p.id||!p.d
 function phShrink(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1280;let w=img.width,h=img.height;
  if(w>M||h>M){const r=Math.min(M/w,M/h);w=Math.round(w*r);h=Math.round(h*r)}
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
- URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",0.72))};img.onerror=rej;img.src=URL.createObjectURL(f)})}
+ URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",0.6))};img.onerror=rej;img.src=URL.createObjectURL(f)})}
 function lblOf(id){const x=I.find(y=>y.id===id);if(x)return x.l;const c=(S.cust||[]).find(z=>z.id===id);return c?c.t:""}
 function phOpen(i){phItem=i;$("phf").click()}
 $("phf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||phItem==null)return;
@@ -907,5 +915,53 @@ $("mon").onclick=async()=>{try{const m=td().slice(0,7),L=sorted().filter(r=>(r.d
  await saveFile("تقرير_شهري_"+m+".docx",zip([{name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},{name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},{name:"word/document.xml",data:doc}]),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
  $("msg2").textContent="تم تنزيل التقرير الشهري ("+L.length+" منشأة)"}catch(e){$("msg2").textContent="تعذر إنشاء التقرير الشهري"}};
 phInit().then(()=>{try{paintList();paintCust();renderSaved()}catch(e){}});
+</script>
+<script>
+/* v-o2: filters, weekly backup reminder, overdue banner, about */
+(function(){
+ var BUILD="2026-12-04-o2",$=function(i){return document.getElementById(i)};
+ function xv(){return{mn:$("xmin").value,mx:$("xmax").value,d1:$("xd1").value,d2:$("xd2").value,ad:$("xad").value,ov:$("xov").checked}}
+ window.XFon=function(){if(!$("xmin"))return false;var f=xv();return !!(f.mn!==""||f.mx!==""||f.d1||f.d2||f.ad||f.ov)};
+ function late(r){try{return negs(r).some(function(g){return stOf(r,g.k).st!="f"&&due(r,g)<td()})}catch(e){return false}}
+ window.XF=function(r){if(!$("xmin"))return true;var f=xv(),p=tot(r)/3;
+  if(f.mn!==""&&p<+f.mn)return false;if(f.mx!==""&&p>+f.mx)return false;
+  if(f.d1&&(r.date||"")<f.d1)return false;if(f.d2&&(r.date||"")>f.d2)return false;
+  if(f.ad&&(r.adm||"بدون إدارة")!==f.ad)return false;if(f.ov&&!late(r))return false;return true};
+ function fillAd(){var sel=$("xad");if(!sel)return;var cur=sel.value,A=[];DB.forEach(function(r){var a=r.adm||"بدون إدارة";if(A.indexOf(a)<0)A.push(a)});A.sort();
+  sel.innerHTML='<option value="">كل الإدارات</option>'+A.map(function(a){return'<option'+(a===cur?" selected":"")+' value="'+esc(a)+'">'+esc(a)+'</option>'}).join("")}
+ ["xmin","xmax","xd1","xd2","xad","xov"].forEach(function(i){$(i).addEventListener("input",function(){renderSaved()});$(i).addEventListener("change",function(){renderSaved()})});
+ $("xrs").onclick=function(){["xmin","xmax","xd1","xd2"].forEach(function(i){$(i).value=""});$("xad").value="";$("xov").checked=false;renderSaved()};
+ var _r=renderSaved;renderSaved=function(){fillAd();_r();var n=$("xfn");if(n)n.textContent=window.XFon()?"(مفعّلة)":""};
+ /* overdue banner (all overdue negatives, any severity) */
+ var _ab=alertBar;alertBar=function(){_ab();try{var F={},c=0;DB.forEach(function(r){negs(r).forEach(function(g){if(stOf(r,g.k).st=="f"||due(r,g)>=td())return;F[r.id]=1;c++})});var k=Object.keys(F).length;
+  if(k){var d=document.createElement("div");d.className="al";d.style.background="#c8102e";d.innerHTML="⏰ "+k+" منشأة فات ميعاد متابعتها ("+c+" سلبية)<br><button id=\"gov\">عرض المنشآت المتأخرة</button>";$("alr").appendChild(d);
+   $("gov").onclick=function(){$("xov").checked=true;$("xfd").open=true;show("S")}}}catch(e){}};
+ /* backup tracking + weekly reminder */
+ var BK="ohs-bk-at",DAY=864e5;
+ $("bkup").addEventListener("click",function(){if(DB.length)localStorage.setItem(BK,String(Date.now()))});
+ function ago(t){if(!t)return"لم تُؤخذ بعد";var m=Math.round((Date.now()-t)/6e4);return m<60?"منذ "+m+" دقيقة":m<1440?"منذ "+Math.round(m/60)+" ساعة":"منذ "+Math.round(m/1440)+" يوم"}
+ function bkCheck(){if(typeof DB=="undefined"||!DB.length)return;var last=+localStorage.getItem(BK)||0,snz=+localStorage.getItem("ohs-bk-snz")||0;
+  if(Date.now()-last<7*DAY||Date.now()<snz)return;
+  if(window.Android){$("bkup").click();return}
+  $("bkr").innerHTML='<div class="al" style="background:#b45309">💾 '+(last?"عدّى أسبوع على آخر نسخة احتياطية":"لسه ماخدتش نسخة احتياطية")+'<br><button id="bkg">خد نسخة الآن</button> <button id="bks">لاحقاً</button></div>';
+  $("bkg").onclick=function(){$("bkup").click();$("bkr").innerHTML=""};$("bks").onclick=function(){localStorage.setItem("ohs-bk-snz",String(Date.now()+DAY));$("bkr").innerHTML=""}}
+ var bkDone=0;setTimeout(function(){bkDone=1;bkCheck()},4000);var _r2=renderSaved;renderSaved=function(){_r2();if(!bkDone&&DB.length){bkDone=1;setTimeout(bkCheck,1500)}};
+ /* about */
+ function about(){var sa=+localStorage.getItem("ohs-sync-at")||0,nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],ls=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);ls+=(localStorage.getItem(k)||"").length}}catch(e){}
+  $("abtb").innerHTML="النسخة: "+BUILD+"<br>نسخ تلقائية محفوظة: "+(function(){try{return JSON.parse(localStorage.getItem("ohs-snaps")||"[]").length}catch(e){return 0}})()+"/5<br>"+"<br>التشغيل: "+(window.Android?"تطبيق أندرويد":"متصفح / تطبيق ويب")+"<br>تحميل الصفحة: "+(nav&&nav.transferSize===0?"من الذاكرة المؤقتة (بدون نت)":"من الشبكة")+"<br>الاتصال الآن: "+(navigator.onLine?"متصل":"غير متصل")+"<br>آخر مزامنة: "+(sa?ago(sa):"لم تتم")+"<br>آخر نسخة احتياطية: "+ago(+localStorage.getItem(BK)||0)+"<br>المنشآت المحفوظة: "+DB.length+" — حجم البيانات ≈ "+Math.round(ls/1024)+" ك.ب"}
+ $("snr").onclick=function(){var o;try{var p=JSON.parse(localStorage.getItem("ohs-snap-pre")||"null"),rr=JSON.parse(localStorage.getItem("ohs-snaps")||"[]");o=p||rr[0]}catch(e){}
+  if(!o||!o.db){alert("لا توجد نسخة تلقائية");return}if(!confirm("هترجع بيانات المنشآت لنسخة بتاريخ "+new Date(o.ts).toLocaleString("ar-EG")+" . متأكد؟"))return;
+  localStorage.setItem("ohsdb",o.db);localStorage.removeItem("ohs-sync-ts");location.reload()};
+ try{var sd=JSON.parse(localStorage.getItem("ohs-snap-day")||"null");if(0){}setTimeout(function(){if(typeof DB!="undefined"&&DB.length&&(!sd||Date.now()-sd.ts>DAY)){var R=[];try{R=JSON.parse(localStorage.getItem("ohs-snaps")||"[]")}catch(e){}R.unshift({ts:Date.now(),db:localStorage.getItem("ohsdb")});R=R.slice(0,5);
+ while(R.length){try{localStorage.setItem("ohs-snaps",JSON.stringify(R));break}catch(e){R.pop()}}localStorage.setItem("ohs-snap-day",JSON.stringify({ts:Date.now()}))}},6000)}catch(e){}
+ $("abt").addEventListener("toggle",function(){if($("abt").open)about()});
+})();
+</script>
+<script>
+/* follow-up photo thumbnails */
+(function(){var _f=renderFU;renderFU=function(){_f();try{document.querySelectorAll("#fvl .fu").forEach(function(c){var fid=c.dataset.r;c.querySelectorAll(".it .st").forEach(function(st){var k=st.dataset.k,iid=/^i/.test(k)?k.slice(1):k;
+ var ps=PHOTOS.filter(function(p){return p.fid===fid&&String(p.iid)===String(iid)});if(!ps.length)return;var d=document.createElement("div");d.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0";
+ d.innerHTML=ps.map(function(p){return'<img data-fph="'+p.id+'" src="'+p.data+'" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--b,#ccc)">'}).join("");st.parentNode.insertBefore(d,st)})})}catch(e){}};
+ document.addEventListener("click",function(e){var i=e.target.closest&&e.target.closest("img[data-fph]");if(!i)return;e.stopPropagation();$("phvi").src=i.src;$("phv").hidden=false},true)})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="sync.js"></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
