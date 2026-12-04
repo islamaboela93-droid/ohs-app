@@ -483,7 +483,8 @@ $("fv").onclick=async e=>{const b=e.target.closest("button"),c=b&&b.closest(".fu
  const{id,...rec}=r;try{await putRec(id,rec)}catch(er){$("fm").textContent="تعذر الحفظ"}
  renderFU();alertBar()};
 const bar=(v,m,c)=>`<div class="t"><i style="width:${m?Math.min(100,v/m*100):0}%;background:${c}"></i></div>`;
-function chart(t,rows,m,u,c1,c2){return`<h2>${t}</h2><div class="vc">`+rows.map(a=>`<div class="vg"><div class="vb">${[[a[1],c1],a.length>2?[a[2],c2]:null].filter(Boolean).map(([v,c])=>{const h=m?Math.min(100,v/m*100):0;return`<div class="vo"><small style="bottom:${h}%">${v}${u}</small><i style="height:${h}%;background:${c}"></i></div>`}).join("")}</div><span>${esc(a[0])}</span></div>`).join("")+"</div>"}
+const PAL=["#1d6fb8","#c8102e","#e08a00","#2e8b57","#7b4fb5","#0f9aa8","#b5527a","#6b7280"];
+function chart(t,rows,m,u,c1,c2){return`<h2>${t}</h2><div class="vc">`+rows.map((a,ri)=>`<div class="vg"><div class="vb">${[[a[1],c1=="auto"?PAL[ri%PAL.length]:c1],a.length>2?[a[2],c2]:null].filter(Boolean).map(([v,c])=>{const h=m?Math.min(100,v/m*100):0;return`<div class="vo"><small style="bottom:${h}%">${v}${u}</small><i style="height:${h}%;background:${c}"></i></div>`}).join("")}</div><span>${esc(a[0])}</span></div>`).join("")+"</div>"}
 let CMPH="";
 $("cv").onclick=e=>{if(!e.target.closest("#cpdf"))return;
  $("rep").innerHTML=`<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bk2" style="flex:1">رجوع</button><button class="big" id="pr2" style="flex:1">حفظ كـ PDF / طباعة</button></div><div style="--p:#0b5fa5;--g:#157347;--r:#c8102e;--b:#d3dae3;--m:#586270;--t:#000"><div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>مقارنة أداء الإدارات الصحية — ${fd(td())}</h1>${CMPH}</div>`;
@@ -765,7 +766,7 @@ function renderSt(){const D=DB.filter(r=>r.a?(r.nu||Object.keys(r.a).length>=IH.
  const top=Object.entries(CNT).sort((x,y)=>y[1]-x[1]).slice(0,8);
  $("tvl").innerHTML='<div class="stc">'+
  '<div class="card"><b>'+DB.length+'</b>منشأة محفوظة</div><div class="card"><b>'+D.length+'</b>مكتملة التقييم</div><div class="card"><b>'+avg.toFixed(1)+'%</b>متوسط التقييم</div><div class="card"><b>'+open+'</b>سلبية مفتوحة</div><div class="card"><b style="color:var(--r)">'+late+'</b>عالية الخطورة متأخرة</div><div class="card"><b>'+(totalF?Math.round(covered/totalF*100):0)+'%</b>تغطية المرور على القوائم</div></div>'+
- (top.length?chart("أكثر السلبيات تكراراً",top,Math.max.apply(null,top.map(x=>x[1])),"","var(--p)"):'<div class="empty">لا توجد سلبيات مسجلة بعد.</div>')}
+ (top.length?chart("أكثر السلبيات تكراراً",top,Math.max.apply(null,top.map(x=>x[1])),"","auto"):'<div class="empty">لا توجد سلبيات مسجلة بعد.</div>')}
 /* F7: منحنى تطور المنشأة */
 function spark(r){const pts=[+(tot(r)/3).toFixed(1)].concat(((r.fu&&r.fu.v)||[]).map(v=>v.p));if(pts.length<2)return"";
  const W=100,H=56,x=i=>i/(pts.length-1)*W,y=v=>H-4-v/100*(H-8);
