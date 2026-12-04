@@ -693,8 +693,18 @@ function codeFor(id){const h=hmac(LIC_SECRET,licNorm(id)).map(x=>x.toString(16).
 
 
 const LIC_ON=true; /* اجعلها false لإيقاف شاشة التفعيل */
+/* ===== ترخيص v2: التحقق من السيرفر + قفل النطاق ===== */
+const LIC_SRV={proj:"ohs-app-dfdd0",graceDays:14,recheckHours:20,legacyUntil:"2027-01-05"};
+function licOriginOK(){const h=location.hostname,p=location.protocol;
+ if(p==="file:"||p==="content:")return !!window.Android||/Android/i.test(navigator.userAgent)&&!!window.OHSApp;
+ return h==="islamaboela93-droid.github.io"||h==="localhost"||h==="127.0.0.1"}
+function licBlock(){document.body.innerHTML='<div style="font-family:Tahoma,Arial;direction:rtl;text-align:center;padding:40px 20px"><h2 style="color:#c8102e">نسخة غير مصرح بها</h2><p>هذا التطبيق مرخّص للتشغيل من الموقع الرسمي أو من تطبيق الأندرويد الأصلي فقط.</p></div>'}
+async function licFetch(path,opt){const k=(window.OHS_FIREBASE||{}).apiKey;if(!k)throw new Error("nocfg");
+ const u="https://firestore.googleapis.com/v1/projects/"+LIC_SRV.proj+"/databases/(default)/documents/"+path+(path.indexOf("?")<0?"?":"&")+"key="+k;
+ const r=await fetch(u,opt);return r}
 (async()=>{
   if(!LIC_ON)return;
+  if(!licOriginOK()){licBlock();return}
   const OWNER_PHONE='201025361811';
   const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('ohs-lic',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -702,25 +712,54 @@ const LIC_ON=true; /* اجعلها false لإيقاف شاشة التفعيل */
   const kset=async(k,v)=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}};
   const genId=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(12);crypto.getRandomValues(r);return Array.from(r,x=>A[x%A.length]).join('').match(/.{4}/g).join('-')};
   let id=ls('ohs-did')||await kget('did');if(!id)id=genId();lset('ohs-did',id);await kset('did',id);
-  const valid=c=>c&&licNorm(c)===licNorm(codeFor(id));
-  if(valid(ls('ohs-lic')||await kget('lic')))return;
+  window.OHS_DID=id;
+  const DAY=864e5,F=(b)=>({fields:b});
+  /* حالة الخادم: active | inactive | none | unknown(بدون نت) */
+  const srv=async()=>{try{const r=await licFetch("licenses/"+encodeURIComponent(id));
+    if(r.status===404)return"none";if(!r.ok)return"unknown";const d=await r.json();const f=d.fields||{};return f.active&&f.active.booleanValue===true?"active":"inactive"}catch(e){return"unknown"}};
+  const ask=async(legacy)=>{try{const body=F({active:{booleanValue:!!legacy},legacy:{booleanValue:!!legacy},ts:{integerValue:String(Date.now())}});
+    await licFetch("licenses?documentId="+encodeURIComponent(id),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){}};
+  const okNow=async()=>{const t=Date.now();lset('ohs-lic2',String(t));await kset('lic2',t)};
+  const lastOK=async()=>+(ls('ohs-lic2')||await kget('lic2')||0);
+  const legacyOK=async()=>{const c=ls('ohs-lic')||await kget('lic');return !!c&&typeof codeFor==='function'&&licNorm(c)===licNorm(codeFor(id))};
+  const reg=()=>ls('ohs-lic-reg')==='1';
+  const lock=()=>{ if(document.getElementById('lock'))return;
   const o=document.createElement('div');o.id='lock';
   o.style.cssText='position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:20px;direction:rtl';
   o.innerHTML=`<div class="card" style="max-width:440px;margin:6vh auto;text-align:center;padding:20px">
    <div style="font-weight:800;font-size:20px;color:var(--p)">استمارة تقييم الصحة المهنية</div>
    <h3 style="color:var(--t);margin:14px 0 4px">تفعيل التطبيق</h3>
-   <p style="color:var(--m);margin:0 0 10px">ابعت الرقم التعريفي ده لمطوّر التطبيق وهيبعتلك كود تفعيل خاص بالجهاز ده بس.</p>
+   <p style="color:var(--m);margin:0 0 10px">ابعت الرقم التعريفي ده لمطوّر التطبيق. أول ما يفعّله هيتفتح التطبيق لوحده (محتاج نت مرة واحدة).</p>
    <div id="did" style="font-size:24px;font-weight:800;letter-spacing:2px;direction:ltr;background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:14px;margin:8px 0">${id}</div>
    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="big gh" id="cp" style="width:auto;padding:0 16px;margin:6px 0">نسخ الرقم</button><button class="big" id="wa" style="width:auto;padding:0 16px;margin:6px 0;background:#25d366">إرسال عبر واتساب</button></div>
-   <label style="display:block;text-align:start;margin-top:10px;color:var(--m)">كود التفعيل</label>
-   <input id="code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:1px">
-   <div id="err" style="color:var(--r);min-height:22px;font-size:14px"></div>
-   <button class="big" id="go2">تفعيل</button></div>`;
+   <div id="err" style="color:var(--m);min-height:22px;font-size:14px;margin-top:8px"></div>
+   <button class="big" id="go2">تحقق من التفعيل</button></div>`;
   document.body.appendChild(o);document.body.style.overflow='hidden';
   o.querySelector('#cp').onclick=async()=>{const b=o.querySelector('#cp');try{await navigator.clipboard.writeText(id);b.textContent='تم النسخ ✔'}catch(e){const r=document.createRange();r.selectNodeContents(o.querySelector('#did'));getSelection().removeAllRanges();getSelection().addRange(r)}};
   o.querySelector('#wa').onclick=()=>window.open('https://wa.me/'+OWNER_PHONE+'?text='+encodeURIComponent('رقم الجهاز لتفعيل استمارة الصحة المهنية: '+id),'_blank');
-  const go=async()=>{const c=o.querySelector('#code').value;if(valid(c)){lset('ohs-lic',c);await kset('lic',c);o.remove();document.body.style.overflow=''}else o.querySelector('#err').textContent='الكود غير صحيح لهذا الجهاز'};
-  o.querySelector('#go2').onclick=go;o.querySelector('#code').onkeydown=e=>{if(e.key==='Enter')go()};
+  let asked=0;
+  const go=async()=>{const e=o.querySelector('#err');e.textContent='جاري التحقق...';const st=await srv();
+    if(st==='active'){await okNow();lset('ohs-lic-reg','1');o.remove();document.body.style.overflow='';return true}
+    if(st==='none'&&!asked){asked=1;await ask(false)}
+    e.textContent=st==='unknown'?'مفيش اتصال بالإنترنت. اتصل بالنت وجرّب تاني.':'الطلب اتسجل، لسه مستني تفعيل المطوّر. ابعت الرقم له.';return false};
+  o.querySelector('#go2').onclick=go;
+  const tm=setInterval(async()=>{if(!document.getElementById('lock')){clearInterval(tm);return}if(navigator.onLine&&await go())clearInterval(tm)},20000);
+  go();};
+  /* 1) مفعّل ومتحقق منه حديثاً */
+  const last=await lastOK();const fresh=last&&Date.now()-last<LIC_SRV.recheckHours*3600e3,grace=last&&Date.now()-last<LIC_SRV.graceDays*DAY;
+  const check=async()=>{const st=await srv();
+    if(st==='active'){await okNow();lset('ohs-lic-reg','1');return true}
+    if(st==='inactive'||(st==='none'&&reg())){lset('ohs-lic2','0');await kset('lic2',0);lock();return false}
+    return null};
+  if(fresh){return}
+  if(grace){const r=await check();if(r===false)return;return}
+  /* 2) تفعيل قديم (كود من النسخة السابقة): يبقى صالح، ويتسجل على السيرفر مرة */
+  if(!reg()&&await legacyOK()){const today=new Date().toISOString().slice(0,10);
+    if(today<=LIC_SRV.legacyUntil){const st=await srv();if(st==='none')await ask(true);if(st==='none'||st==='active'){await okNow();lset('ohs-lic-reg','1')}else if(st==='inactive'){lock()}}
+    else{lock()}
+    return}
+  if(reg()){const r=await check();if(r===true)return;if(r===null&&last&&Date.now()-last<LIC_SRV.graceDays*DAY)return}
+  lock();
 })();
 </script>
 
@@ -963,5 +1002,27 @@ phInit().then(()=>{try{paintList();paintCust();renderSaved()}catch(e){}});
  var ps=PHOTOS.filter(function(p){return p.fid===fid&&String(p.iid)===String(iid)});if(!ps.length)return;var d=document.createElement("div");d.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0";
  d.innerHTML=ps.map(function(p){return'<img data-fph="'+p.id+'" src="'+p.data+'" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--b,#ccc)">'}).join("");st.parentNode.insertBefore(d,st)})})}catch(e){}};
  document.addEventListener("click",function(e){var i=e.target.closest&&e.target.closest("img[data-fph]");if(!i)return;e.stopPropagation();$("phvi").src=i.src;$("phv").hidden=false},true)})();
+</script>
+<script>
+/* حماية: سلامة كود الترخيص + لوحة المالك + ختم الجهاز */
+(function(){var $=function(i){return document.getElementById(i)},HASH="9b685c9c5db4c70db18caa42f82e2aaf4a98defc9fb5cfea2f36f5550f05733c";
+ async function sh(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+ window.__licHashSrc=function(){return licOriginOK.toString()+licBlock.toString()+licFetch.toString()};
+ if(typeof LIC_ON!=="undefined"&&LIC_ON&&crypto.subtle){sh(window.__licHashSrc()).then(function(h){if(HASH!=="__HASH__"&&h!==HASH)licBlock()}).catch(function(){})}
+ /* ختم الجهاز في قسم عن التطبيق */
+ var ab=$("abtb");if(ab){new MutationObserver(function(){if(ab.innerHTML.indexOf("مرخّص لجهاز")<0&&window.OHS_DID)ab.insertAdjacentHTML("beforeend","<br>مرخّص لجهاز: <bdi dir=ltr>"+window.OHS_DID+"</bdi><br>© برنامج الصحة المهنية، النسخ والتعديل بدون إذن ممنوع")}).observe(ab,{childList:true})}
+ /* لوحة المالك: طلبات التفعيل (تظهر فقط لو مسجّل دخول المزامنة) */
+ var d=$("abt");if(!d)return;var box=document.createElement("div");box.id="lad";box.style.display="none";box.innerHTML='<button type="button" class="big gh" id="lbt">طلبات التفعيل (للمالك)</button><div id="llist" style="font-size:14px"></div>';d.appendChild(box);
+ function tok(){try{return firebase.auth().currentUser?firebase.auth().currentUser.getIdToken():null}catch(e){return null}}
+ setInterval(function(){try{box.style.display=(window.firebase&&firebase.auth().currentUser)?"block":"none"}catch(e){}},3000);
+ var base="https://firestore.googleapis.com/v1/projects/ohs-app-dfdd0/databases/(default)/documents/licenses";
+ async function list(){var t=await tok();if(!t){$("llist").textContent="سجّل دخول المزامنة الأول";return}
+  var r=await fetch(base+"?pageSize=100",{headers:{Authorization:"Bearer "+t}});if(!r.ok){$("llist").textContent="تعذر التحميل ("+r.status+")";return}
+  var j=await r.json(),D=(j.documents||[]).map(function(x){var f=x.fields||{};return{id:x.name.split("/").pop(),on:f.active&&f.active.booleanValue===true,lg:f.legacy&&f.legacy.booleanValue===true,ts:f.ts?+f.ts.integerValue:0}}).sort(function(a,b){return a.on-b.on||b.ts-a.ts});
+  $("llist").innerHTML=D.length?D.map(function(x){return'<div class="card" style="margin:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><span dir="ltr">'+x.id+(x.lg?" (قديم)":"")+'<br><small>'+(x.on?"مفعّل":"في الانتظار/موقوف")+'</small></span><button type="button" data-lid="'+x.id+'" data-on="'+(x.on?0:1)+'" class="big'+(x.on?" dn":"")+'" style="width:auto;padding:0 14px">'+(x.on?"إيقاف":"تفعيل")+"</button></div>"}).join(""):"لا توجد طلبات"}
+ $("lbt").onclick=list;
+ $("llist").onclick=async function(e){var b=e.target.closest("button[data-lid]");if(!b)return;var t=await tok();
+  await fetch(base+"/"+encodeURIComponent(b.dataset.lid)+"?updateMask.fieldPaths=active",{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({fields:{active:{booleanValue:b.dataset.on==="1"}}})});list()};
+})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="sync.js"></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
