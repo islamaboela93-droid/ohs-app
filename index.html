@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="ar" dir="rtl"><head><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e"><link rel="icon" href="6-icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>استمارة تقييم الصحة المهنية</title>
 <style>
@@ -599,7 +599,7 @@ function build(w){
  $("shw").onclick=async()=>{try{const data=buildDocx(w),nm="تقرير_مرور_"+(S.n||"").trim().replace(/[\\/:*?"<>|]/g,"")+".docx",f=new File([data],nm,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"تقرير مرور "+(S.n||"")});else window.open(waLink(w),"_blank")}catch(e){}};
  $("mm").onclick=()=>{if(window.memoShow)memoShow(w)};
- $("pr").onclick=async()=>{try{const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرور</title><style>body{font:16px/1.8 Tahoma,Arial,sans-serif;max-width:800px;margin:0 auto;padding:16px}.hd{font-weight:700}h1{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;vertical-align:top;text-align:right}th{background:#e6ecec}.sg{display:flex;justify-content:space-between;text-align:center;margin-top:36px;gap:8px;font-weight:700}.sg div{flex:1}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png"></head><body>${repBody(w)}<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="sync.js"></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>`;
+ $("pr").onclick=async()=>{try{const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرور</title><style>body{font:16px/1.8 Tahoma,Arial,sans-serif;max-width:800px;margin:0 auto;padding:16px}.hd{font-weight:700}h1{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;vertical-align:top;text-align:right}th{background:#e6ecec}.sg{display:flex;justify-content:space-between;text-align:center;margin-top:36px;gap:8px;font-weight:700}.sg div{flex:1}</style></head><body>${repBody(w)}</body></html>`;
   await saveFile("تقرير_مرور_"+(S.n||"").trim().replace(/[\\/:*?"<>|]/g,"")+".html",html,"text/html")}catch(e){}}}
 function frm(){
 const dt=(S.d||"").split("-").reverse().join("/"),R=v=>Math.round(v*10)/10,gs={},ps={};
@@ -907,3 +907,4 @@ $("mon").onclick=async()=>{try{const m=td().slice(0,7),L=sorted().filter(r=>(r.d
  $("msg2").textContent="تم تنزيل التقرير الشهري ("+L.length+" منشأة)"}catch(e){$("msg2").textContent="تعذر إنشاء التقرير الشهري"}};
 phInit().then(()=>{try{paintList();paintCust();renderSaved()}catch(e){}});
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="sync.js"></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
