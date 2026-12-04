@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>استمارة تقييم الصحة المهنية</title>
+<style>
+/* Layout: mobile single column; sticky teal bar with live score + two views (assess / saved). Token palette = teal brand, neutral cool greys. */
+:root{--bg:#eef2f1;--c:#fff;--t:#17252a;--m:#5f7075;--p:#0b6b63;--b:#cfdad8;--g:#157347;--w:#b45f06;--r:#b42318}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1719;--c:#18232a;--t:#e8f0ef;--m:#9bb0b4;--p:#3fd0c0;--b:#2b3b42;--g:#4ade80;--w:#fbbf24;--r:#f87171;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1719;--c:#18232a;--t:#e8f0ef;--m:#9bb0b4;--p:#3fd0c0;--b:#2b3b42;--g:#4ade80;--w:#fbbf24;--r:#f87171;color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 Tahoma,"Segoe UI",Arial,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--p);z-index:10}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--p);color:#fff;padding:8px 16px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+#top b{font-size:15px}#sc{font-size:13px;opacity:.95}#bar{height:4px;background:#ffffff40;margin-top:4px;border-radius:2px}#bar i{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+#nav{display:flex;gap:6px;margin-top:6px}#nav button{flex:1;min-height:36px;border:1px solid #ffffff80;background:none;color:#fff;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}#nav button.on{background:#fff;color:#0b6b63;font-weight:700}
+main{max-width:640px;margin:0 auto;padding-block:12px}
+h2{font-size:17px;margin:22px 0 6px;color:var(--p);border-bottom:2px solid var(--p);padding-bottom:4px}
+h3{font-size:14.5px;margin:14px 0 4px;color:var(--m)}
+.card,.it{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:10px 12px;margin:6px 0}
+.l small{color:var(--m)}.os{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.os button{flex:1 1 auto;min-height:42px;padding:6px 10px;border:1px solid var(--b);background:var(--bg);color:var(--t);border-radius:8px}
+.os .on{color:#fff;font-weight:700;border-color:transparent}.on.g{background:var(--g)}.on.w{background:var(--w)}.on.r{background:var(--r)}.on.na{background:var(--m)}
+input,select{font:inherit;width:100%;padding:9px;margin:4px 0 8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t)}
+.big{display:block;width:100%;min-height:48px;margin:10px 0;border:0;border-radius:8px;background:var(--p);color:var(--bg);font-weight:700}
+.big.gh{background:none;color:var(--m);border:1px solid var(--b)}
+#msg{min-height:24px;margin:4px 0;font-size:14px;color:var(--p);font-weight:700}
+.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 4px;color:var(--p);font-weight:700;border-bottom:2px solid var(--p);padding-bottom:4px}.grp small{color:var(--m);font-weight:400}
+.fac{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.fac .nm{font-weight:700;min-width:0;overflow-wrap:anywhere}.fac .pc{font-variant-numeric:tabular-nums;color:var(--m);font-size:14px}
+.fac .rb{grid-column:1/-1;display:flex;gap:8px}.fac .rb button{flex:1;min-height:38px;border:1px solid var(--b);background:var(--bg);color:var(--t);border-radius:8px}.fac .rb button.dn{color:var(--r)}
+.grp{cursor:pointer;user-select:none;-webkit-user-select:none}.grp .ar{display:inline-block;width:1.2em}.tb{display:flex;gap:6px;margin-bottom:6px}.tb button{flex:1;min-height:40px;border:1px solid var(--b);background:var(--bg);color:var(--t);border-radius:8px}.tag{font-size:12px;color:var(--w);font-weight:400}
+.empty{text-align:center;color:var(--m);padding:28px 8px}
+#dlg,#cdlg,#hisdlg{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+#phdlg{position:fixed;inset:0;background:#000a;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:var(--c);border-radius:12px;padding:16px;width:100%;max-width:380px}.box button{display:block;width:100%;min-height:46px;margin:8px 0;border:1px solid var(--p);background:none;color:var(--p);border-radius:8px;font-weight:700}
+#rep{background:#fff;color:#000;max-width:800px;margin:0 auto;padding:16px;line-height:1.8}
+#rep .hd{line-height:1.6;font-weight:700}#rep h1{text-align:center;font-size:21px;margin:14px 0}
+#rep .tw{overflow-x:auto}#rep table{width:100%;border-collapse:collapse;margin-top:10px}#rep th,#rep td{border:1px solid #000;padding:8px;vertical-align:top;text-align:right}#rep th{background:#e6ecec}
+#rep .sg{display:flex;flex-wrap:wrap;justify-content:space-between;text-align:center;margin-top:36px;gap:8px;font-weight:700}#rep .sg div{flex:1;min-width:120px}
+#rep .ft th,#rep .ft td{padding:3px 6px;font-size:13px}#rep .gh td{background:#eef3f3}#rep tr{break-inside:avoid}#rep .ln{margin:8px 0}@page{margin:10mm}
+@media print{.no{display:none!important}body{background:#fff}#rep{padding:0}}
+#nav button{font-size:12.5px;padding:0 2px}#dlg .ch.sel{background:var(--p);color:#fff}.kid{margin-right:14px;border-right:3px solid var(--p)}.hi{color:var(--r);font-weight:700;font-size:12px}
+#alr{max-width:640px;margin:0 auto}.al{background:var(--r);color:#fff;border-radius:8px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:14px}.al button{background:#fff;color:var(--r);border:0;border-radius:6px;min-height:34px;padding:0 14px;margin-top:6px;font-weight:700}
+.geon{display:flex;gap:8px;align-items:flex-start;background:#fdf6e3;border:1.5px solid var(--w);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.7;color:var(--t)}.geon span{flex:1}.geon button{border:0;background:none;color:var(--m);font-size:16px;line-height:1.4;padding:0 2px;min-height:0}.geon[hidden]{display:none}
+.bc .r{display:grid;grid-template-columns:96px 1fr 84px;gap:6px;align-items:center;margin:6px 0;font-size:13px}.bc .t{height:14px;background:var(--b);border-radius:4px;overflow:hidden;margin:2px 0}.bc .t i{display:block;height:100%;border-radius:4px}.bc b{font-size:12px}
+.fu .st{display:flex;gap:6px;margin-top:6px}.fu .st button{flex:1;min-height:38px;border:1px solid var(--b);background:var(--bg);color:var(--t);border-radius:8px;font-size:13px}.fu .st .on{color:#fff;border-color:transparent}.fu .rb{display:flex;gap:8px;margin-top:8px}.fu .rb button{flex:1;min-height:38px;border:1px solid var(--b);background:var(--bg);color:var(--t);border-radius:8px}.dueo{color:var(--r)!important;font-weight:700}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#top.mini{padding:3px 16px}#top.mini #sc,#top.mini #bar{display:none}#top.mini b{font-size:13px}
+#toTop{position:fixed;bottom:16px;left:16px;z-index:15;min-width:46px;min-height:46px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:20px;box-shadow:0 2px 8px #0005;display:none}
+#toTop.show{display:block}
+.qw{position:relative}.qw input{padding-left:38px}.qw button{position:absolute;left:4px;top:50%;transform:translateY(-50%);min-width:30px;min-height:30px;border:0;background:none;color:var(--m);font-size:17px;border-radius:6px}
+.cph{cursor:pointer;user-select:none;-webkit-user-select:none}.cph .ar{display:inline-block;width:1.2em;font-size:13px}
+#pftr{display:none}
+@media print{#pftr{display:block;position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;color:#444;background:#fff;border-top:1px solid #999;padding:2px 0}
+@page{@bottom-center{content:"صفحة " counter(page)}}}
+#rep thead{display:table-header-group}
+textarea.ta{font:inherit;width:100%;min-height:220px;padding:9px;margin:4px 0 8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);direction:ltr;text-align:left;font-family:monospace;font-size:13px}
+.note{font-size:13px;color:var(--w);background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px 10px;margin:8px 0}
+.vc{display:flex;flex-wrap:wrap;gap:12px 8px;margin:8px 0}.vg{width:74px;text-align:center;font-size:11px;line-height:1.3}.vb{height:160px;padding-top:14px;box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;gap:3px;border-bottom:2px solid var(--m)}.vo{position:relative;flex:1;min-width:0}.vo small{position:absolute;left:-4px;right:-4px;text-align:center;font-size:9px;line-height:12px;margin-bottom:1px;white-space:nowrap}.vo i{position:absolute;bottom:0;left:0;right:0;border-radius:3px 3px 0 0;min-height:1px}.vg span{display:block;margin-top:3px}
+.cam{margin-top:4px;min-height:34px;font-size:14px}
+.inote{margin-top:4px;width:100%;box-sizing:border-box}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
+.alb figure{margin:0;border:1px solid var(--b);border-radius:8px;padding:6px;font-size:12px;text-align:center}
+.alb img{width:100%;height:90px;object-fit:cover;border-radius:6px;display:block}
+.alb figcaption{margin:4px 0;line-height:1.4}
+#phv{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#phv img{max-width:94vw;max-height:82vh;border-radius:8px}
+#phv button{min-width:140px}
+.stc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.stc .card{flex:1;min-width:130px;text-align:center}
+.stc .card b{display:block;font-size:20px;color:var(--p)}
+.spark{width:100%;height:56px;margin-top:6px;background:var(--c);border-radius:8px}
+</style>
+<div id="root" dir="rtl" lang="ar">
+<div id="top" class="no"><b>استمارة تقييم الصحة المهنية بالمنشآت الصحية</b><div id="sc"></div><div id="bar"><i></i></div>
+<div id="nav"><button id="tA" class="on">التقييم</button><button id="tS">المحفوظة</button><button id="tF">المتابعة</button><button id="tC">المقارنة</button><button id="tT">إحصاء</button></div></div>
+<div id="alr" class="no"></div>
+<main id="app">
+<div id="geon" class="geon" hidden></div>
+<div class="card"><label for="adm">الإدارة الصحية</label><select id="adm"></select><label for="fs">اسم المنشأة (الوحدة)</label><select id="fs"></select><input id="n" placeholder="اكتب اسم المنشأة" hidden autocomplete="off"><label>نوع المنشأة</label><div class="os" id="tp"><button type="button" data-t="u">وحدة</button><button type="button" data-t="h">مستشفى</button></div><label for="mn">اسم مدير المنشأة</label><input id="mn" placeholder="اسم مدير المنشأة" autocomplete="off"><label for="mp">رقم هاتف مدير المنشأة (واتساب)</label><input id="mp" type="tel" inputmode="tel" placeholder="مثال: 01012345678"><label for="d">تاريخ المرور</label><input id="d" type="date"></div>
+<input id="iq" type="search" placeholder="ابحث في البنود أثناء التقييم (مثال: طفايات)">
+<div id="list"></div><div id="hrb"></div>
+<div class="card" id="cstw"><button type="button" class="big gh" id="adc">➕ إضافة سلبية أثناء المرور</button><div id="cst"></div></div>
+<div id="msg" role="status"></div>
+<button class="big" id="save">حفظ المنشأة</button>
+<button class="big" id="go">إنشاء تقرير المرور</button><button class="big" id="pf" style="background:var(--g);color:#fff">طباعة الاستمارة بعد التفريغ</button><button class="big gh" id="pfb">طباعة استمارة فارغة (بنود المرور)</button><button class="big gh" id="rs">منشأة جديدة (مسح الاستمارة)</button>
+<div class="no" style="text-align:center;color:var(--m);font-size:13px;padding:18px 0 30px;border-top:1px solid var(--b);margin-top:22px;line-height:1.9">تم التطوير من خلال<br><b style="color:var(--p);font-size:15px">د/ إسلام أبوالعلا</b><br><a href="tel:01025361811" style="color:var(--p);direction:ltr;unicode-bidi:embed;display:inline-block;font-weight:700;text-decoration:none">01025361811</a></div>
+</main>
+<main id="sv" hidden>
+<div class="qw"><input id="q" type="search" placeholder="ابحث باسم المنشأة أو الإدارة" autocomplete="off"><button id="qc" type="button" title="مسح البحث" aria-label="مسح البحث">×</button></div><div class="tb"><button id="ea" type="button">عرض الكل</button><button id="ca" type="button">طي الكل</button></div>
+<div id="svl"></div>
+<div id="msg2" role="status" style="min-height:24px;margin:4px 0;font-size:14px;color:var(--p);font-weight:700"></div>
+<div class="note" id="dvn" hidden>⚠ التقييمات المحفوظة موجودة على هذا الجهاز فقط. لو بيانات المتصفح اتمسحت هتضيع، فخد نسخة احتياطية بانتظام.</div>
+<input type="file" id="imf" accept=".xlsx,.csv" multiple hidden><button class="big gh" id="im">استيراد منشأة من ملف إكسل / CSV</button>
+<div class="tb"><select id="xfa" style="flex:1;min-height:40px"></select><select id="xfm" style="flex:1;min-height:40px"></select></div><button class="big" id="xl">تصدير إلى الإكسل</button><button class="big gh" id="mon">تقرير شهري للمديرية (Word)</button>
+<button class="big gh" id="bkup">نسخة احتياطية (تنزيل ملف)</button>
+<input type="file" id="rstf" accept=".json" hidden><button class="big gh" id="rst">استعادة نسخة احتياطية</button>
+<button class="big gh" id="fed">تعديل قوائم المنشآت</button>
+</main>
+<main id="fv" hidden><div class="tb"><button id="fa">كل السلبيات</button><button id="fh">عالية الخطورة فقط</button></div><div class="tb"><button id="fpr" type="button">طباعة كشف متابعة مجمع</button><button id="fwa" type="button">تجميع تذكير للمديرية (واتساب)</button></div><div id="fvl"></div><div id="fm" role="status" style="min-height:24px;margin:4px 0;font-size:14px;color:var(--p);font-weight:700"></div></main><main id="cv" hidden><div id="cvl"></div></main><main id="tv" hidden><div id="tvl"></div></main>
+<div id="rep" hidden></div>
+<input type="file" id="phf" accept="image/*" hidden>
+<div id="phdlg" hidden><div class="box" style="max-width:560px;max-height:86vh;overflow:auto"><h3 id="phdt" style="margin:0 0 6px;color:var(--t)"></h3><div id="phdl"></div><button class="big" id="phpdf">حفظ الألبوم كـ PDF / طباعة</button><button class="big gh" id="phdc">إغلاق</button></div></div>
+<div id="phv" hidden><img id="phvi" alt=""><button class="big gh" id="phvc">إغلاق</button></div>
+<div id="dlg" hidden><div class="box"><h3 style="margin:0;color:var(--t)">من القائم بالمرور؟ (ممكن أكتر من شخص)</h3><div id="chs"><button class="ch">د/ رحاب حسان</button><button class="ch">د/ إسلام أحمد</button></div><button id="ot">+ إضافة اسم آخر</button><div id="oi" hidden><input id="on" placeholder="اكتب الاسم"><button id="ok">إضافة</button></div><button id="cf" class="big">تأكيد وإنشاء التقرير</button></div></div>
+<div id="imdlg" hidden><div class="box" style="max-width:440px"><h3 style="margin:0 0 6px;color:var(--t)">معاينة الاستيراد</h3><div id="imsum" style="font-size:14px;color:var(--m);margin-bottom:6px"></div><div id="imlst" style="max-height:40vh;overflow:auto;font-size:14px;border:1px solid var(--b);border-radius:8px;padding:8px"></div><button id="imok" class="big">تأكيد الاستيراد</button><button id="imno" class="big gh">إلغاء</button></div></div>
+<div id="fedlg" hidden><div class="box" style="max-width:520px"><h3 style="margin:0 0 6px;color:var(--t)">تعديل قوائم المنشآت</h3><div style="font-size:13px;color:var(--m);margin-bottom:6px">عدّل القائمة بصيغة JSON: كل إدارة وأسماء منشآتها بين أقواس مربعة، ثم اضغط حفظ.</div><textarea id="feta" class="ta" spellcheck="false"></textarea><div id="femsg" style="min-height:20px;font-size:14px;color:var(--r)"></div><button id="feok" class="big">حفظ القوائم</button><button id="ferst" class="big gh">استعادة القوائم الأصلية</button><button id="feno" class="big gh">إغلاق</button></div></div>
+<div id="cdlg" hidden><div class="box" style="max-width:440px"><h3 style="margin:0 0 6px;color:var(--t)">إضافة سلبية أثناء المرور</h3><input id="ct" placeholder="نص السلبية"><div class="os" id="csev" style="margin:8px 0"><button type="button" data-v="h">⚠ عالية الخطورة</button><button type="button" data-v="m">متوسطة</button><button type="button" data-v="n" class="on w">عادية</button></div><div id="cch" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><input id="cnt2" placeholder="ملاحظة عن السلبية (اختياري)"><div id="cerr" style="min-height:20px;font-size:14px;color:var(--r)"></div><button id="cok" class="big">إضافة السلبية</button><button id="cno" class="big gh">إلغاء</button></div></div>
+<div id="hisdlg" hidden><div class="box" style="max-width:520px;max-height:86vh;overflow:auto"><h3 id="hist" style="margin:0 0 6px;color:var(--t)"></h3><div id="hisl"></div><button class="big gh" id="hisc">إغلاق</button></div></div>
+<button id="toTop" class="no" title="العودة لأعلى" aria-label="العودة لأعلى">↑</button>
+<div id="pftr">استمارة تقييم الصحة المهنية بالمنشآت الصحية — إصدار 4.8</div>
+</div>
+<script>
+const HDR={"A2": "تجميع استمارة تقييم إجراءات الصحة المهنية بالمنشآت الصحية", "A3": "المحافظة", "B3": "الاداره \nالصحيه\n/ المنطقه\n الطبيه", "C3": "اسم\n المنشأه", "D3": "الجهه\nالتابعه", "E3": "تاريخ\n المرور", "F3": "التقييم الدفتيري", "W3": "التقييم الميداني", "AN3": "النسبه\n المئويه \n للتقييم المبدئي", "AO3": "متابعه (1)", "AQ3": "متابعه (2)", "AO4": "تاريخ المتابعه", "AP4": "النسبة \nالمئوية \nلتقييم المنشأة", "AQ4": "تاريخ \nالمتابعه", "AR4": "النسبة \nالمئوية \nلتقييم\n المنشأة", "F5": "التراخيص", "G5": "تقرير اشتراطات إدارة الحماية المدنية", "H5": "خطة الطوارئ والإخلاء والحريق", "I5": "عقود التخلص الأمن للمخلفات", "J5": "عقود صيانة دورية ساريه للأجهزة والمعدات بالمنشأة", "K5": "السجل البيئي وقياسات بيئة العمل", "L5": "سجل المواد الكيميائية المتداوله بالمنشأة وصحيفة السلامة الكيميائية لكل مادة (SDS)", "M5": "استيفاء السجلات الطبية والمهنية", "N5": "دورية توقيع الكشف الطبي المهنى", "O5": "جهاز السلامة والصحة المهنية وتامين بيئة العمل ، لجنه السلامة والصحة المهنية وتامين بيئة العمل", "P5": "برنامج رفع الوعى عن مخاطر بيئة العمل", "Q5": "سجل المرور اليومي على أعمال السلامة والصحة المهنية", "R5": "ما تم تلافيه من سلبيات المرورات اليومية على اعمال السلامة والصحة المهنية لأخرشهر", "S5": "الشهادات الصحية للعاملين المتداولين للأغذية", "T5": "سجل متابعة الحالة الصحية للعاملين المتداولين للأغذيه", "U5": "وجود سياسات للسلامة والصحة المهنية للوقاية من مخاطر بيئة العمل", "V5": "وجود خطط وبرامج السلامة والصحة المهنية", "W5": "تقييم مدي العام مدير المنشأه باعمال السلامه والصحة المهنية", "X5": "وسائل الإطفاء", "Y5": "أجهزة الإنذار", "Z5": "اللوحات الإرشادية لخطة الطوارىء وعلامات التحذير", "AA5": "مخارج ومسالك الهروب", "AB5": "وسائل الوقاية الشخصية للعاملين", "AC5": "هل يتم الالتزام بإجراءات التخزين الأمن للمخلفات الطبية الخطره", "AD5": "هل يتم الالتزام بإجراءات التخزين الأمن للمخلفات الكيميائيه", "AE5": "WASH", "AF5": "سجل تحديد المخاطر وتقييم الخطورة فى بيئة العمل", "AG5": "الاجراءات المتخذه للوقاية من المخاطر البيولوجية", "AH5": "الإجراءات المتخذة للوقاية من المخاطر الفيزيائية في بيئة العمل", "AI5": "المخاطر الهندسية في بيئة العمل", "AJ5": "الاجراءات المتخذه للوقاية من المخاطر الكهربائية فى بيئة العمل", "AK5": "الاجراءات المتخذه للوقاية من المخاطر الكيميائية فى بيئة العمل", "AL5": "الإلتزام بسياسة منع التدخين فى المنشأة", "AM5": "تفعيل برنامج تسجيل حالات التسمم بالمواد الكيميائية وبالمبيدات واصابات الطرق واصابات ماعد الطرق بالمنشأة"};
+const Y="نعم:1|لا:0",P={Y,A:Y+"|لا ينطبق:-",L:"توجد:1|تم الانتهاء من الإجراءات:.5|لا توجد:0",M:"يوجد:1|في الضمان:1|لا يوجد:0",P:"نعم:1|أكثر من 50%:.5|لا:0"};
+const D=["ثانياً: التقييم الدفتري",
+["التراخيص",["وجود ترخيص إدارة المنشأة",2,"L"],["وجود ترخيص الأشعة",2,"L"],["وجود ترخيص المصاعد",2,"L"],["وجود ترخيص المولدات الكهربائية",2,"L"],["وجود ترخيص تداول النفايات",2,"L"],["وجود ترخيص وحدة المعالجة",2,"L"]],
+["",["تنفيذ اشتراطات الحماية المدنية",10,"تم التنفيذ:1|وجود إجراءات للتنفيذ:.7|لا توجد إجراءات:0"]],
+["خطة الطوارئ والإخلاء والحريق",["وجود خطة الطوارئ والإخلاء والحريق",3,"توجد ومستوفاة:1|غير مستوفاة البيانات:.33|لا توجد:0"],["تدريب العاملين على خطة الطوارئ",2],["تدريب 25% من العاملين على أعمال الدفاع المدني",2],["وجود سجل التدريب الداخلي على الدفاع المدني والحريق",3]],
+["عقود التخلص الآمن من المخلفات",["وجود عقد التخلص الآمن من المخلفات الطبية الخطرة",3],["وجود عقد التخلص الآمن من المخلفات الكيميائية",3],["وجود عقد التخلص الآمن من المخلفات العادية",2]],
+["عقود الصيانة الدورية",["وجود عقد صيانة دورية سارٍ للمصاعد",3,"M"],["وجود عقد صيانة دورية سارٍ للمولدات الكهربائية",3,"M"],["وجود عقد صيانة دورية سارٍ لأجهزة الإطفاء",3,"M"],["وجود عقود صيانة للأجهزة والمعدات غير الطبية",2,"P"],["وجود عقود صيانة للأجهزة والمعدات الطبية",2,"P"],["وجود عقد صيانة دورية سارٍ لشبكة الغازات",2,"M"]],
+["السجل البيئي وقياسات بيئة العمل",["وجود سجل بيئي مستوفى البيانات",4],["إجراء القياسات البيئية لبيئة العمل سنويا",3]],
+["",["وجود سجل المواد الكيميائية وصحيفة السلامة (SDS)",4]],
+["",["استيفاء السجلات الطبية والمهنية",4,"استيفاء جميع السجلات:1|استيفاء بعضها:.5|لا توجد:0"]],
+["",["إجراء الكشف الطبي المهني الدوري للعاملين",8,"على جميع العاملين:1|على 100% من الفئات الأكثر خطورة:.63|لا يوجد:0"]],
+["جهاز ولجنة السلامة والصحة المهنية",["وجود قرار تشكيل جهاز السلامة والصحة المهنية",3],["وجود قرار تشكيل لجنة السلامة والصحة المهنية",3],["تدريب أعضاء جهاز السلامة والصحة المهنية",2],["تدريب أعضاء لجنة السلامة والصحة المهنية",2],["وجود سجل محاضر اجتماعات اللجنة معتمد",2],["تنفيذ توصيات اللجنة",2,"P"]],
+["",["وجود برنامج رفع الوعي عن مخاطر بيئة العمل",3],["وجود سجل المرور اليومي على أعمال السلامة والصحة المهنية",3],["تلافي سلبيات المرورات اليومية لآخر شهر",3,"تم تلافي الجميع:1|تلافي أكثر من 50%:.67|لم يتم التلافي:0"],["وجود الشهادات الصحية السارية للعاملين المتداولين للأغذية",2],["وجود سجل متابعة الحالة الصحية للعاملين المتداولين للأغذية",2],["وجود سياسات السلامة والصحة المهنية",5],["وجود خطط وبرامج للسلامة والصحة المهنية",10]],
+"ثالثاً: التقييم الميداني",
+["إلمام مدير المنشأة بأعمال السلامة والصحة المهنية",["إلمام المدير بتوصيات محضر اللجنة",1],["متابعة المدير تنفيذ التوصيات وتلافي السلبيات",1],["إلمام المدير بخطة الطوارئ",1],["مشاركة المدير في المناورة الميدانية",1]],
+["وسائل الإطفاء",["وجود طفايات بودرة",2],["وجود طفايات رغوي",2],["وجود طفايات ثاني أكسيد الكربون",2],["وجود طفايات تلقائية",2],["وجود حنفيات وصناديق حريق مكتملة",2],["صلاحية وسائل الإطفاء",4],["وجود وسائل الإطفاء في الأماكن المخصصة لها",3],["وجود وسائل الإطفاء في جميع الأقسام",3]],
+["",["وجود أجهزة إنذار",5,"موجودة وتعمل:1|غير موجودة:0","أجهزة الإنذار غير موجودة"],["وجود اللوحات الإرشادية وعلامات التحذير من مخاطر بيئة العمل",5],["خلو مخارج ومسالك الهروب من العوائق",5,"Y","وجود عوائق بمخارج ومسالك الهروب"]],
+["وسائل الوقاية الشخصية",["توافر وسائل الوقاية الشخصية المناسبة لتعرضات بيئة العمل",5],["التزام العاملين بارتداء وسائل الوقاية الشخصية",5]],
+["",["الالتزام بإجراءات التخزين الآمن للمخلفات الطبية الخطرة",5],["الالتزام بإجراءات التخزين الآمن للمخلفات الكيميائية",5]],
+["الإصحاح البيئي (WASH)",["توافر مصدر مياه صحي",1],["تطهير خزانات مياه الشرب دوريا",1],["أخذ عينات دورية من خزانات مياه الشرب",1],["تطهير دوري لخزانات وحدة معالجة مياه الغسيل الكلوي",1],["توافر شبكة صرف صحي",1],["توافر حمامات كافية للرجال والسيدات",1],["توافر حمامات لذوي الإعاقة",1],["توافر أماكن لتغيير الملابس للعاملين",1],["توافر بيئة نظيفة داخل المنشأة",1],["توافر بيئة نظيفة خارج المنشأة",1],["وجود عقد سارٍ لمكافحة القوارض",1],["وجود عقد سارٍ مع شركة متخصصة لتطهير خزانات المياه",1]],
+["",["وجود سجل تحديد المخاطر وتقييم الخطورة في بيئة العمل",7]],
+["الوقاية من المخاطر البيولوجية",["الالتزام بسياسة غسيل الأيدي",3],["الالتزام بارتداء الواقيات الشخصية",5],["الالتزام بسياسة منع الوخز",3],["تطعيم العاملين المستحقين ضد الالتهاب الكبدي (ب)",3,"تم التطعيم:1|جرعتان:.67|لم تُستكمل الجرعات:.33|لم يتم:0"],["تطعيم المستحقين ضد الأنفلونزا الموسمية",2,"P"]],
+["الوقاية من المخاطر الفيزيائية",["إجراءات الوقاية من الوطأة الحرارية",1],["إجراءات الوقاية من البرودة",1],["جودة التهوية",1],["إجراءات الوقاية من الضوضاء",1],["إجراءات الوقاية من الاهتزازات",1],["مناسبة الإضاءة",1],["ترصيص حجرات الأشعة",4],["توافر الواقيات الشخصية المرصصة",4],["وجود البادج فيلم ومعايرته",2,"يوجد ومعاير:1|يوجد بدون معايرة:.5|لا يوجد:0"]],
+["الوقاية من المخاطر الهندسية",["تأمين الآلات والمعدات",2],["الترتيب والنظام",2],["سلامة المباني والأرضيات",2],["جودة التخزين",2],["تأمين تانك السولار",2,"A"],["تأمين إسطوانات البوتاجاز",2,"A"],["تأمين تانك الأكسجين",2,"A"],["تأمين إسطوانات الأكسجين",2]],
+["",["وجود إجراءات للوقاية من المخاطر الكهربائية",16],["وجود إجراءات للوقاية من المخاطر الكيميائية",16],["الالتزام بسياسة منع التدخين في المنشأة",2]],
+["برنامج تسجيل حالات التسمم والإصابات",["توافر استمارات تسجيل حالات التسمم بالمواد الكيميائية والمبيدات",5],["تسجيل حالات التسمم بالاستمارات",5],["توافر استمارات تسجيل إصابات الطرق وما عدا الطرق",5],["تسجيل حالات الإصابات بالاستمارات",5]]];
+/* عمود الإكسل لكل مجموعة (أو لكل بند في المجموعات التي كل بند فيها عمود) */
+const CM=["F","G","H","I","J","K","L","M","N","O",["P","Q","R","S","T","U","V"],"W","X",["Y","Z","AA"],"AB",["AC","AD"],"AE","AF","AG","AH","AI",["AJ","AK","AL"],"AM"];
+const colName=n=>{let s="";while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26|0}return s};
+const colNum=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
+const SCOL=[];for(let i=6;i<=39;i++)SCOL.push(colName(i));
+let I=[];let pt="",gi=-1;
+D.forEach(g=>{if(typeof g=="string"){pt=g;return}gi++;g.slice(1).forEach((x,j)=>{I.push({id:I.length,pt,g:g[0],l:x[0],m:x[1],v:x[3],c:Array.isArray(CM[gi])?CM[gi][j]:CM[gi],o:(P[x[2]]||x[2]||Y).split("|").map(s=>{const[n,f]=s.split(":");return{n,f:f=="-"?-1:+f}}).filter((o,k,r)=>!(o.f<0&&r.findIndex(z=>z.f<0)!==k))})})});
+I.forEach(x=>{if(!x.o.some(o=>o.f<0))x.o.push({n:"لا ينطبق",f:-1})});
+const IH=I;
+/* ===== بنود مرور الوحدات (تظهر عند اختيار نوع المنشأة = وحدة) ===== */
+const mk=(id,l,a,b,v,e)=>Object.assign({id,pt:"مرور الوحدات",g:"",l,m:1,v,c:"U"+id,o:[{n:a,f:1},{n:b,f:0}]},e||{});
+const IU=[
+mk(101,"لوحات الكهرباء","مؤمنة","غير مؤمنة","لوحات الكهرباء غير مؤمنة"),
+mk(102,"وصلات كهربائية","مؤمنة","غير مؤمنة","وصلات كهربائية غير مؤمنة"),
+mk(103,"زجاج مكسور يشكل خطورة","لا يوجد","يوجد","وجود زجاج مكسور يشكل خطورة"),
+mk(104,"بلوعات الصرف","مؤمنة","غير مؤمنة","بلوعات الصرف غير مؤمنة"),
+mk(105,"المصاعد","موجود","غير موجود","",{m:0,k:1,o:[{n:"موجود",f:1},{n:"غير موجود",f:-1}]}),
+mk(106,"ترخيص المصاعد","مرخص","غير مرخص","المصاعد غير مرخصة",{p:105,pk:0}),
+mk(107,"المولد","مؤمن","غير مؤمن","المولد غير مؤمن",{k:1}),
+mk(108,"ترخيص المولد","مرخص","غير مرخص","المولد غير مرخص",{p:107,pk:0}),
+mk(109,"أسطوانة الأكسجين","مؤمنة","غير مؤمنة","أسطوانة الأكسجين غير مؤمنة"),
+mk(110,"عقد النفايات الطبية الخطرة","موجود","غير موجود","لا يوجد عقد للتخلص من النفايات الطبية الخطرة"),
+mk(111,"تدريب الحماية المدنية","يوجد تدريب","لا يوجد","لا يوجد تدريب للحماية المدنية"),
+mk(112,"التدريب بمعهد السلامة","يوجد","لا يوجد","لا يوجد تدريب بمعهد السلامة"),
+mk(113,"خطة الطوارئ","مكتملة","غير مكتملة","خطة الطوارئ غير مكتملة"),
+mk(114,"استيفاء السجلات الطبية والمهنية","مستوفاة","غير مستوفاة","السجلات الطبية والمهنية غير مستوفاة")];
+/* البند الفرعي (الترخيص) يظهر فقط لو الأب = موجود / مؤمن */
+const IUv=a=>{a=a||S.a;return IU.filter(x=>x.p==null||a[x.p]===x.pk)};
+const itemsFor=r=>r.nu?IUv(r.a||{}):IH;
+const isNU=()=>S.t!="h"&&!S.leg;
+const useI=()=>{I=isNU()?IUv():IH};
+const pcU=()=>{if(!isNU())return 0;useI();let g=0,t=0;I.forEach(x=>{const r=sc(x);g+=r.s;t+=r.m});return t?Math.round(g/t*1000)/10:0};
+
+const $=i=>document.getElementById(i);let S={a:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("ohs")||"{}"))}catch(e){}
+if(!S.a)S.a={};
+const sv=()=>{try{localStorage.setItem("ohs",JSON.stringify(S))}catch(e){}};
+/* لا ينطبق = الدرجة كاملة، مثل ما اتفقنا في الإكسل */
+const scx=(x,k)=>{const f=x.o[k].f;return f<0?x.m:Math.round(f*x.m*10)/10};
+const sc=x=>{const k=S.a[x.id];if(k==null)return{s:0,m:x.m,d:0};return{s:scx(x,k),m:x.m,d:1}};
+const bt=x=>x.o.map((o,k)=>`<button data-k="${k}" aria-label="${o.n} — ${x.l.replace(/"/g,"")}" aria-pressed="${S.a[x.id]===k}" class="${S.a[x.id]===k?"on "+(o.f<0?"na":o.f>=1?"g":o.f>0?"w":"r"):""}">${o.n}</button>`).join("");
+function colScores(a){const o={};SCOL.forEach(c=>o[c]=0);I.forEach(x=>{const k=a[x.id];if(k==null||!(x.c in o))return;o[x.c]=Math.round((o[x.c]+scx(x,k))*10)/10});return o}
+const tot=r=>r.nu?Math.round((+r.pc||0)*30)/10:Math.round(SCOL.reduce((s,c)=>s+(+(r.sc||{})[c]||0),0)*10)/10;
+function u(){let g=0,t=0,d=0;I.forEach(x=>{const r=sc(x);g+=r.s;t+=r.m;d+=r.d});$("sc").textContent=`الدرجة ${Math.round(g*10)/10} من ${t} — ${t?(g/t*100).toFixed(1):0}% — تم تقييم ${d} من ${I.length}`;$("bar").firstChild.style.width=d/I.length*100+"%"}
+const HRI=x=>/المخاطر الكهربائية|مخارج ومسالك|تانك|إسطوانات|سلامة المباني|المخاطر الكيميائية/.test(x.l);
+const HRK=[["hm","بلاعات أو فتحات صرف مفتوحة بدون غطاء"],["hw","أسلاك كهربائية عارية أو توصيلات مكشوفة"],["hp","لوحات كهرباء مفتوحة أو بدون تأريض/قواطع حماية"],["hg","أسطوانات غاز/أكسجين أو تانكات غير مؤمنة"]];
+function paintHR(){const H=S.hr||{};$("hrb").innerHTML='<h2>⚠ سلبيات عالية الخطورة (تنبيه فوري)</h2><div class="card">'+HRK.map(([k,t])=>`<div class="os"><button type="button" data-h="${k}" class="${H[k]?"on r":""}" style="text-align:start">${H[k]?"✔ ":""}${t}</button></div>`).join("")+`<input id="ho" placeholder="خطر آخر عالي الخطورة (اختياري)" value="${(S.ho||"").replace(/"/g,"&quot;")}"></div>`}
+const CPS=new Set();
+const nz=s=>String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().trim();
+let IQ="";
+function paintList(){let h="",p0="",g0="";const fq=nz(IQ),V=fq?I.filter(x=>nz(x.l).includes(fq)):I;
+V.forEach(x=>{if(x.pt!=p0){if(p0)h+=`</div>`;p0=x.pt;const c=!fq&&CPS.has(p0);h+=`<h2 class="cph" role="button" tabindex="0" aria-expanded="${c?"false":"true"}" data-p="${p0}"><span class="ar">${c?"◂":"▾"}</span>${p0}</h2><div${c?" hidden":""}><button type="button" class="gh" style="width:auto;min-height:34px;padding:0 12px;font-size:13px;margin:0 0 8px" data-fill="${p0}">✔ كل بنود القسم سليمة</button>`}if(x.g!=g0){g0=x.g;if(g0)h+=`<h3>${g0}</h3>`}h+=`<div class="it${(x.p!=null||x.kid)?' kid':''}" data-i="${x.id}"><div class="l">${x.l} ${isNU()?"":`<small>(${x.m})</small>`}${HRI(x)?' <span class="hi">⚠ عالي الخطورة</span>':""}</div><div class="os">${bt(x)}</div>${window.noteInp?noteInp(x):""}<button type="button" class="cam" data-cam="${x.id}" title="إضافة صورة توثيقية للبند">📷${window.phCnt&&phCnt(x)?" "+phCnt(x):""}</button></div>`});
+if(p0)h+=`</div>`;$("list").innerHTML=h||'<div class="empty">لا توجد بنود مطابقة للبحث.</div>'}
+$("list").addEventListener("click",e=>{const fb=e.target.closest("button[data-fill]");if(!fb)return;const p=fb.dataset.fill,prev={};
+ I.forEach(x=>{if(x.pt!==p)return;prev[x.id]=S.a[x.id];const k=x.o.findIndex(o=>o.f>=1);S.a[x.id]=k<0?0:k});
+ sv();paintList();u();
+ $("msg").innerHTML='تم تعليم كل بنود «'+p+'» على أنها سليمة. <button type="button" id="undf" style="width:auto;min-height:30px;padding:0 10px;font-size:13px">تراجع</button>';
+ $("undf").onclick=()=>{I.forEach(x=>{if(x.pt!==p)return;if(prev[x.id]==null)delete S.a[x.id];else S.a[x.id]=prev[x.id]});sv();paintList();u();$("msg").textContent="تم التراجع عن التعليم"}});
+$("iq").oninput=()=>{IQ=$("iq").value;paintList()};
+$("list").addEventListener("click",e=>{const h2=e.target.closest(".cph");if(!h2)return;const p=h2.dataset.p,d=h2.nextElementSibling;if(!d)return;const c=!d.hidden;c?CPS.add(p):CPS.delete(p);d.hidden=c;h2.setAttribute("aria-expanded",String(!c));h2.querySelector(".ar").textContent=c?"◂":"▾"});
+$("list").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const h2=e.target.closest(".cph");if(!h2)return;e.preventDefault();h2.click()});
+function paint(){if(!S.d){S.d=new Date().toISOString().slice(0,10);sv()}useI();paintList();setFac();paintHR();$("hrb").hidden=isNU();$("pf").hidden=isNU();$("mn").value=S.mn||"";$("mp").value=S.mp||"";$("d").value=S.d||new Date().toISOString().slice(0,10);u();if(window.paintCust)paintCust()}
+$("hrb").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.hr=S.hr||{};S.hr[b.dataset.h]?delete S.hr[b.dataset.h]:S.hr[b.dataset.h]=1;sv();paintHR()};
+$("hrb").oninput=e=>{if(e.target.id=="ho"){S.ho=e.target.value;sv()}};
+$("list").onclick=e=>{const b=e.target.closest("button"),c=b&&b.closest(".it");if(!c)return;const i=+c.dataset.i;
+ if(b.dataset.cam!=null){if(window.phOpen)phOpen(i);return}
+ const k=+b.dataset.k;if(S.a[i]===k)delete S.a[i];else S.a[i]=k;
+ const x=I.find(z=>z.id===i);
+ if(x&&x.k){IU.forEach(z=>{if(z.p===i&&S.a[i]!==z.pk)delete S.a[z.id]});useI();paintList()}else{c.querySelector(".os").innerHTML=bt(x);const ni=c.querySelector(".inote");if(ni&&window.noteNeg)ni.hidden=!noteNeg(x)}
+ sv();u()};
+let F={"ادارة بلقاس":["مستشفى بلقاس العام","وحده طب اسره 53 أبو ماضي","وحده طب اسره57 أبو ماضي","وحده طب اسره 49 الدرافيل","وحدة طب اسره الخزان","الستاموني","السماحية","الشلطيطة","28 بصار","الخازندار","الماكينة","البغدادي","الدمايرة","بلقاس خامس","عصفور","37 الدرافيل","39 الدرافيل","51 ابو ماضي","31 بصار","الحفير","الامل","جاليا","جاليا الاولى","المستعمرة","الروضة","تل عميرة","ابو طه","شرقية المعصرة","وزير","القنان","قراش","قلبشو","الملعب","الخلالة","موسى العربي","الشوامي","الرملة","الدولتلي","ابو عرصة","ابو دشيشة","المعصرة","السبعة","العريض","ابو شريف","بسنديلة","بحر التبن","بحر العش","30بصار","55 أبو ماضي","الدوير","السعدني","دملاش","كفر الغنامة","الجوادية","الاحمدية","مكتب صحة بلقاس","الرعاية"],"طلخا":["مستشفى طلخا المركزي","وحده صحه اسره ميت عنتر","وحده صحه اسره شرنقاش","عياده فرعية الطويلة","وحده طب اسره كفر الطويلة","وحده طب اسره الروضه","مركز صحه اسره كتامه","مركز صحه اسره ديسط","وحده طب اسره بساط","مكتب صحه بطرة","وحده صحه اسره كفر بساط","وحده صحه اسره كفر العرب","وحده صحه اسره مكفر الاصالي","وحده صحه اسره كفور العرب","وحده صحه اسره دميرة القديم","وحده صحه اسره المنيل","وحده صحه اسره كفر دميره الجديد","مركز صحه اسره دميره","وحده صحه اسره ميت زنقر","وحده صحه اسره ميت الكرماء","وحده صحه اسره منشاه البدوي","وحده صحه اسرة كفر الخوازم","عياده فرعيه ميت نابت","وحده صحه اسره سرسق","رعايه طفل طلخا","مكتب صحه اول","مكتب صحه تاني","كفر دميرة القديم"],"ادارة شربين":["شربين المركزي","مركز طب أسرة الأطرش (شربين)","وحدة أبو جلال","وحدة الدبوسي","وحدة الاحمدية","منشأه مبارك","وحده الاحيائية","وحده الحاج شربينى","محله انجاق","كفر الحطبة","الحصص","كفر الشيخ عطيه","كفر الترعة الجديد","مكتب الصحة","وحده كفر الترعه القديم","الاطراش","ابو سيد احمد","الشناوى","وحده ابو زاهر","البرامنة","السعادوة","وحده عزت","الشيخ سميط","رأس الخليج","الجلاوينه","ام الرزق","وحده الضهرية","وحده العبد","بطرس","ترعه غنيم","ابو شعير","كفر يوسف","العوضية","وحده الصبرية","بساط كرم الدين","رعاية شربين","تكامل الضهرية","وحده دنجواى","وحده بوشه","وحده منشأة النصر","موسى شكرى","كفر الوكالة"],"ادارة بني عبيد":["مكتب الصحة","ميت سويد","ديرب الخضر","الديسه","طلعت","غازى مصبح","اليوسفية","مبارك","ابو المعاطى الباز","طلمبات بنى عبيد","الحداده","الزهيرى","الصلاحات","ميت عدلان","ميت فارس"],"ادارة منية النصر":["مستشفى الكردي المركزي بمنية النصر","ميت طاهر","الحميدية","برمبال القديم","النزل","الدراكسة","البجلات","منشأة الجمال","الجنينة","ميت عاصم","كفر علام","مصطفي سليم","الخضيري","منشأة مبارك","كفر الكردي","غنيم شطا","ميت الخولي","برمبال الجديدة","الطاهري","الحاجة رتيبة","ميت تمامة"],"ادارة دكرنس":["مستشفى دكرنس العام","مستشفى الصدر بدكرنس","كفر عبد المؤمن","المرساة","الربعمائة","منشية عبد الرحمن","الحرية","أبو طه","النهضة","المحمودية","ميت النحال","دموه","أشمون الرمان","السلام","نجير","ميت ضافر","الكرما","قرية ناصر","الزهايرة","ميت طريف","مكتب الصحة دكرنس","عرب شراويد","الحساينة","الربيعة","ميت السودان","العزازنه","ديمشلت","جزيرة القباب","القباب الصغرى"],"ادارة ميت غمر":["مستشفي الكلي والمسالك (ميت غمر)","مستشفي دماص المركزي (ميت غمر)","مركز طب الاسرة بكوم النور","مركز طب الأسرة بأوليلة","مكتب صحة دقدوس","اتميدة المركزي","مستشفى ميت غمر المركزي","الديرس","كفور البهايتة","كفر ميت العز","رعاية طفل ثان","احيائية ميت غمر","احيائية دقادوس","تفهنا الأشراف","كفر الشيخ هلال","المعصرة","كفر المحمدية","كفر المقدام","ميت القرشي","مكتب صحة ميت غمر","سمبو مقام","مكتب صحة أتميدة","رعاية طفل أول","ميت أبو خالد","كفر الوزير","دنديط","الدبونية","البوها","أبو نبهان","مكتب صحة كوم النور","سنفا","مكتب صحة دماص","الرحمانية","صهرجت الكبرى","كفر سرنجا","كفر النعمان","بشلا","بهيدة","كفر بهيدة","ميت ناجى","سنتماى","بشالوش","ميت العز","ميت يعيش","ميت محسن","سرنجا","جصفا","هلا","القيطون","ميت الفرماوى","كفر الهجرسي"],"ادارة السنبلاوين":["مستشفي شبرا سندي","وحدة الزهايرة","مستشفى المقاطعة المركزي","وحدة طب أسرة طماي الزهايرة","مستشفى السنبلاوين العام","مستشفي شبراهور المركزي","كفر الشراقوة","مكتب صحة السنبلاوين","طنبارة","رعاية طفل السنبلاوين","مكتب صحة المقاطعة","مكتب صحة شبراسندى","مكتب صحة شبراهور","البلامون","كفر غنام","ميت غريطة","غـــــزالة","ديو الوسطى","العنانيـــــة","طوخ الأقلام","الحصاينة","البشنينى","الزريقى","برقيـــن","طرانيس العرب","طنبول الكبرى","الحجايزة","كفر الروك","ميت غراب","السلام","نوب طريف","قرقيرة","طهواى","أبو قراميط","السرسى","الحصوة","شبراقبالة","الجلايلة","كفر عزام","البكارية","الأورمان","كفر الشرفا","كفر بنى سالم","منشأة هلال","منشأة عزت","كفر طنبول القديم","كفر سعد","بشمس","حسين فهمى","كفر الشهيد","التمدالحجر","الرمزية","برج نور العرب"],"ادارة نبروه":["مستشفي نبروة المركزي","وحدة منشية البدراوي نبروه","مستشفى وحدة كفر الجينينة نبروه","وحدة درين نبروه","صدر بهوت","مركز صحة اسرة بانوب","وحده صحه اسره كفر الدكروري","وحده صحه اسره الشيخ سليم","وحده صحه اسره تيره","عياده فرعيه فلطس","مركز صحه اسره بهوت","وحده صحه اسره كفر الحصه","وحده صحه اسره ابستو","وحده صحه اسره طبنوها","وحده صحه اسره كفر بهوت","مكتب صحه نبروه","وحده صحه اسره افنيش","رعايه طفل نبروه","وحده صحه اسره الدروتين","وحده صحه اسره ميت عباد","وحده صحه اسره كفر الابحر","وحده صحه اسره نشا","وحده صحه اسره طنيخ","وحده صحه اسره الطيبة","كفر الجنينة"],"ادارة المنصورة":["الرمد المنصورة","الجلدية والجزام (المنصورة)","مكتب صحة اول","مكتب صحة ثان","احيائية رابع","احيائية عزبة الشال","احيائية قولنجيل","احيائية الفردوس","احيائية ميت حدر","احيائية سندوب","احيائية جديلة","رعاية طفل اول","مركز طب أسرة البرامون","مركز طب أسرة بدواي","مركز طب أسرة طناح","مركز طب أسرة أويش الحجر","مركز طب أسرة منية سندوب","مركز طب أسرة شاوة","مركز طب أسرة كوم الدربي","مركز طب أسرة شها","مركز طب اسرة سلامون القماش","مركز طب اسرة ميت مزاح","وحدة طب اسرة الدنابيق","وحدة طب اسرة بدين","وحدة طب اسرة شبرا بدين","وحدة طب اسرة النزهة","وحدة طب اسرة الخيارية","وحدة طب اسرة البدالة","وحدة طب اسرة كفر البرامون","وحدة طب اسرة سللنت","وحدة طب اسرة برق العز","وحدة طب اسرة جديدة الهالة","وحدة طب اسرة ميت علي","وحدة طب اسرة الخليج","وحدة طب اسرة كوم بني مراس","وحدة طب اسرة ميت محمود","وحدة طب اسرة البقلية","وحدة طب اسرة نقيطة","وحدة طب اسرة ميت خميس","وحدة طب اسرة تلبانة","مركز صحه اسرة كفر طناح","وحده صحه اسره بلجاى","وحده صحه اسره سلكا","عياده فرعيه رزق الله","وحده صحه اسره ميت لوزة","وحده صحه اسره الريدانية","مكتب صحة مستقل صحه ثالث","وحده صحه اسره كرم الجديدة","رعايه امومه وطفوله المركز الصحي","كفر بداوي","وحده طب اسره طرانيس البحر","وحده طب اسره ميت الصارم","وحدة صحة اسرة ميت جراح","مكتب صحه مستقل توريل","وحده طب اسره النسيميه","وحده طب اسره المالحة","قولونجيل"],"ادارة ميت سلسيل":["مستشفى ميت سلسيل المركزي","مركز طب أسرة الكفر الجديد ميت سلسيل","مركز طب أسرة الاتحاد","مركز طب أسرة الجوابر","وحدة الجوابر","مركز الكفر الجديد","وحدة القرمة","وحدة النظارة","مركز الجعافرة","وحدة الاتحاد"],"ادارة اجا":["الدبوس","أجا المركزي","جراح","منيه سمنود","شبراويش","م.اشنا","م. دمسيس","البيلوق","طنامل غرب","طنامل شرق","السلامية","سنبخت","سماحه","كفر الشراقوه","البساتين","شيوه","صهرجت","ابو داوود العنب","م .ابو الحارث","م.معاند","م .مسعود","كفر عوض","كفر المندره","بقطارس","شنيسه","الدير","الرعايه","العياده الاحيائيه","برج النور","البهو فريك","السبخا","شنفاس","ابوداوود","م.ابو الحسين","سنجيد","م. فضاله","الغراقه","اخطاب","نوسا البحر","نوسا الغيط","م.العامل"],"ادارة المنزلة":["الوحده الصحيه بالطويل","الوحدة الصحيه بابو الأخضر","مكتب صحه المنزلة","الوحده الصحيه بالحوتة","القطشة","الدقانوة","الطوابرة","مصر الجديده","الروده","أولاد ناصر","العامرة","البصراط","العبيدي صبح","جديدة المنزلة","الفروسات","العمارنة","الشبول","الستايتة","بنى هلال","رعاية ثاني","العزيزة","النسايمة","المواجد","كفر حجاج","الأحمدية","أولاد حانا","عرب زيدان","عرفات شلباية","العربان"],"ادارة تمي الأمديد":["مستشفي تمي الأمديد المركزي","الحاجة سكينه","صدقا","الربع","تاج العز","أبو داوود","السعودية","الصفا","البيضاء","ظفر","كفر الامير","صبرى أبو علم","الكمال","الميهى","الشرفا","منشية السلام","الخمسة","أبو ياسين","كفر سنجاب","السمارة"],"إدارة المطرية":["المطريه","وحدة طب الأسرة بالمطرية","عيادة الحي بالمطرية","مركز طب أسرة العصافرة","بوحدة طب أسرة الضهير","وحدة طب أسرة أولاد صبور","بوحدة طب أسرة الجماملة","مركز رعاية الأمومة والطفولة بالمطرية","بمكتب صحة المطرية"],"إدارة الجمالية":["الجماليه","الحضرى","الجمالية","ليسا الجمالية","الوصيف","ميت مرجا","عنبر","المصرب","عزب الجمالية","مبارك","عزب موسى"],"إدارة جمصة":["جمصه","المركز الطبي -المنصورة الجديدة","مكتب صحة جمصة","مركز طب الاسرة بالجزاير","وحدة ابونورالدين","وحدة السبخاوية","الجزاير","وحدة السلسول","وحدة شومان","وحدة زيان","وحدة الاصلاح"],"إدارة محلة دمنة":["محلة الدمنه","منشأة السلام","الناصره","مبارك","منية محلة الدمنه"],"مستشفيات الأمانة":["مستشفى بني عبد التخصصي","مستشفي علاج اورام (ميت غمر)","مركز دماص للقلب والكبد والجهاز الهضمي","المنصورة الدولي"],"مستشفيات الصحة النفسية":["مستشفى الطب النفسي بدميرة"],"مستشفيات التأمين الصحي":["مستشفي التامين الصحي"]};
+const FDEF=F;
+try{const _F=JSON.parse(localStorage.getItem("ohsF")||"null");if(_F&&typeof _F=="object"&&!Array.isArray(_F))F=_F}catch(e){}
+const ad=$("adm"),fs=$("fs"),nn=$("n");
+const isH=()=>S.t=="h";
+function paintType(){document.querySelectorAll("#tp button").forEach(b=>{b.className=b.dataset.t==(S.t||"u")?"on g":""});}
+$("tp").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.t=b.dataset.t;sv();paint()};
+function setFac(){paintType();
+ const A=S.adm||"",nm=S.n||"",L=F[A]||[];
+ ad.innerHTML="";ad.add(new Option("اختر الإدارة",""));
+ Object.keys(F).concat(A&&!(A in F)?[A]:[]).forEach(k=>ad.add(new Option(k,k)));
+ ad.value=A;
+ fs.innerHTML="";fs.add(new Option("اختر المنشأة",""));
+ L.forEach(x=>fs.add(new Option(x,x)));fs.add(new Option("أخرى (كتابة الاسم)","__o"));
+ if(nm&&!L.includes(nm))S.o=1;
+ if(S.o){fs.value="__o";nn.hidden=false;nn.value=nm}else{fs.value=nm;nn.hidden=true;nn.value=""}
+}
+/* تغيير الإدارة/المنشأة من القوائم يفصل الاستمارة عن أي منشأة محفوظة كانت مفتوحة للتعديل، عشان الحفظ ما يكتبش فوقها */
+const detach=()=>{if(S.eid)$("msg").textContent="تنبيه: تغيير الإدارة أو اسم المنشأة فصل الاستمارة عن التقييم المحفوظ، والحفظ هينشئ سجل جديد مستقل.";delete S.eid};
+ad.onchange=()=>{S.adm=ad.value;S.n="";S.o=0;detach();setFac();sv()};
+fs.onchange=()=>{S.o=fs.value=="__o"?1:0;nn.hidden=!S.o;S.n=S.o?nn.value:fs.value;if(!S.o&&fs.value){S.t=/مستشف/.test(fs.value)?"h":"u";paint()}fs.style.borderColor="";detach();sv()};
+nn.oninput=e=>{S.n=e.target.value;sv()};
+$("mn").oninput=e=>{S.mn=e.target.value;sv()};$("mp").oninput=e=>{S.mp=e.target.value;sv()};
+$("d").oninput=e=>{S.d=e.target.value;sv()};
+paint();
+let rc=0;$("rs").onclick=()=>{if(!rc){rc=1;$("rs").textContent="اضغط مرة أخرى لتأكيد المسح";setTimeout(()=>{rc=0;$("rs").textContent="منشأة جديدة (مسح الاستمارة)"},4000);return}S={a:{}};sv();rc=0;$("rs").textContent="منشأة جديدة (مسح الاستمارة)";paint();$("msg").textContent="";scrollTo(0,0)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=s=>s?String(s).split("-").reverse().join("/"):"";
+
+/* ---------- التخزين: db لو متاح، وإلا المتصفح فقط ---------- */
+let DB=[],dbh=null,loaded=false;
+const LSK="ohsdb";
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LSK)||"[]")}catch(e){return[]}};
+const lsPut=()=>{try{localStorage.setItem(LSK,JSON.stringify(DB))}catch(e){}};
+async function putRec(id,rec){if(dbh){await dbh.collection("facilities").doc(id).set(rec)}else{DB=DB.filter(r=>r.id!==id).concat([{id,...rec}]);lsPut();renderSaved()}}
+async function delRec(id){if(dbh){await dbh.collection("facilities").doc(id).delete()}else{DB=DB.filter(r=>r.id!==id);lsPut();renderSaved()}if(window.phDelFid)await phDelFid(id)}
+async function initStore(){
+ try{dbh=await window.claude?.use("db")}catch(e){dbh=null}
+ if(dbh){try{dbh.collection("facilities").onSnapshot(s=>{loaded=true;DB=s.docs.map(d=>({id:d.id,...d.data()}));renderSaved()},()=>{loaded=true;renderSaved()})}catch(e){dbh=null}}
+ if(!dbh){DB=lsGet();loaded=true;renderSaved()}
+}
+const sorted=()=>[...DB].sort((a,b)=>(a.ord||0)-(b.ord||0));
+let RC=null; /* درجات الأعمدة لمنشأة مستوردة من إكسل (تقرير بدون إجابات البنود) */
+const CMX={},CL={};(()=>{const by={};IH.forEach(x=>{CMX[x.c]=Math.round(((CMX[x.c]||0)+x.m)*10)/10;(by[x.c]=by[x.c]||[]).push(x)});Object.keys(by).forEach(c=>{CL[c]=by[c].length==1?by[c][0].l:(by[c][0].g||by[c][0].l)})})();
+const OPEN=new Set();
+
+function renderSaved(){
+ const all=sorted(),q=nz($("q").value),L=q?all.filter(r=>nz(r.name).includes(q)||nz(r.adm).includes(q)||(window.rNgs&&rNgs(r).includes(q))):all,G={};
+ L.forEach(r=>{const k=r.adm||"بدون إدارة";(G[k]=G[k]||[]).push(r)});
+ $("tS").textContent=`المحفوظة (${all.length})`;
+ if(!loaded){$("svl").innerHTML='<div class="empty">جاري التحميل…</div>';return}
+ if(!all.length){$("svl").innerHTML='<div class="empty">لا توجد منشآت محفوظة بعد.<br>قيّم منشأة واضغط «حفظ المنشأة».</div>';return}
+ if(!L.length){$("svl").innerHTML='<div class="empty">لا توجد نتائج مطابقة للبحث.</div>';return}
+ $("svl").innerHTML=(q?`<div class="pc" style="margin:4px 0;color:var(--m);font-size:14px">${L.length} نتيجة</div>`:"")+Object.keys(G).map(a=>{const rs=G[a],avg=rs.reduce((s,r)=>s+tot(r),0)/rs.length/3,op=q||OPEN.has(a);
+  return`<div class="grp" role="button" tabindex="0" aria-expanded="${op}" data-g="${esc(a)}"><span><span class="ar">${op?"▾":"◂"}</span>${esc(a)}</span><small>${rs.length} منشأة — المتوسط <bdi dir="ltr">${avg.toFixed(1)}%</bdi></small></div>`+(op?rs.map(r=>{const t=tot(r);
+  return`<div class="card fac"><div class="nm">${esc(r.name)}${r.t=="h"?' <span class="tag">(مستشفى)</span>':""}${r.a?"":' <span class="tag">(مستورد من إكسل)</span>'}</div><div class="pc"><bdi dir="ltr">${r.nu?"":t+" / 300 — "}${(t/3).toFixed(1)}%</bdi></div><div class="rb"><button data-r="${esc(r.id)}">تقرير</button><button data-his="${esc(r.id)}">سجل الزيارات</button><button data-e="${esc(r.id)}">تعديل</button><button data-p="${esc(r.id)}">📷 الألبوم${window.phc2&&phc2(r.id)?" ("+phc2(r.id)+")":""}</button><button class="dn" data-x="${esc(r.id)}">حذف</button></div>${r.date?`<div class="pc">${fd(r.date)}</div>`:""}</div>`}).join(""):"")}).join("");
+}
+function openRec(r){S={a:Object.assign({},r.a),leg:(r.a&&r.t!="h"&&!r.nu)?1:0,n:r.name,adm:r.adm,t:r.t||"u",mn:r.mn||"",mp:r.mp||"",d:r.date||"",hr:Object.assign({},r.hr),ho:r.ho||"",nt:Object.assign({},r.nt||{}),cust:(r.cust||[]).map(c=>Object.assign({},c)),geo:r.geo||null,eid:r.id};sv();paint();show("A")}
+$("q").oninput=renderSaved;
+$("ea").onclick=()=>{sorted().forEach(r=>OPEN.add(r.adm||"بدون إدارة"));renderSaved()};
+$("ca").onclick=()=>{OPEN.clear();renderSaved()};
+$("svl").onclick=async e=>{
+ const g=e.target.closest(".grp");if(g&&!e.target.closest("button")){const k=g.dataset.g;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);renderSaved();return}
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.e){const r=DB.find(x=>x.id===b.dataset.e);if(!r)return;RC=null;openRec(r);$("msg").textContent=r.a?"تم فتح الاستمارة للتعديل. اضغط «حفظ المنشأة» بعد التعديل.":"منشأة مستوردة من إكسل: الاستمارة فاضية. قيّمها واضغط «حفظ المنشأة» لتحل الدرجات الجديدة محل المستوردة.";scrollTo(0,0)}
+ if(b.dataset.p){if(window.phAlbum)phAlbum(b.dataset.p);return}
+ if(b.dataset.his){if(window.hisShow)hisShow(b.dataset.his);return}
+ if(b.dataset.r){const r=DB.find(x=>x.id===b.dataset.r);if(!r)return;RC=r.a?null:(r.sc||{});openRec(r);$("msg").textContent="";$("dlg").hidden=false}
+ if(b.dataset.x){const r=DB.find(x=>x.id===b.dataset.x),nf=r?negs(r).filter(g=>stOf(r,g.k).st!=="f").length:0;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent=nf?`لها ${nf} سلبية متابعة — اضغط مرة أخرى للحذف النهائي`:"اضغط مرة أخرى للحذف";setTimeout(()=>{b.dataset.arm="";b.textContent="حذف"},3500);return}
+  try{await delRec(b.dataset.x);if(S.eid===b.dataset.x){delete S.eid;sv()}}catch(er){$("msg2").textContent="تعذر الحذف"}}};
+$("svl").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const g=e.target.closest(".grp");if(!g||e.target.closest("button"))return;e.preventDefault();const k=g.dataset.g;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);renderSaved()});
+function show(v){const M={A:"app",S:"sv",F:"fv",C:"cv",T:"tv"};for(const k in M){$(M[k]).hidden=v!=k;$("t"+k).className=v==k?"on":""}$("rep").hidden=true;$("top").hidden=false;if(v=="F")renderFU();if(v=="C")renderCmp();if(v=="T"&&window.renderSt)renderSt();scrollTo(0,0)}
+$("tA").onclick=()=>show("A");$("tS").onclick=()=>show("S");$("tF").onclick=()=>show("F");$("tC").onclick=()=>show("C");$("tT").onclick=()=>show("T");
+$("save").onclick=async()=>{useI();
+ const n=(S.n||"").trim(),adm=(S.adm||"").trim();
+ if(!n){fs.focus();fs.style.borderColor="var(--r)";$("msg").textContent="اختر أو اكتب اسم المنشأة";return}
+ if(!adm){$("adm").focus();$("adm").style.borderColor="var(--r)";$("msg").textContent="اكتب الإدارة الصحية";return}
+ fs.style.borderColor="";$("adm").style.borderColor="";
+ const mp=(S.mp||"").trim();
+ if(mp){const ph=mp.replace(/\D/g,"");
+  if(!/^01\d{9}$/.test(ph)){$("mp").focus();$("mp").style.borderColor="var(--r)";$("msg").textContent="رقم هاتف المدير غير صحيح: لازم 11 رقم يبدأ بـ 01 (أو اتركه فاضي)";return}}
+ $("mp").style.borderColor="";
+ if(S.d&&S.d!==td()&&!confirm("تاريخ المرور ("+fd(S.d)+") مختلف عن تاريخ النهارده. متأكد إنك عايز تحفظ بالتاريخ ده؟"))return;
+ let id=S.eid;const dup=DB.find(r=>r.name===n&&r.adm===adm);
+ if(!id&&dup&&confirm("يوجد تقييم محفوظ سابق لنفس المنشأة بنفس الإدارة.\nموافق = تحديث التقييم السابق\nإلغاء = حفظها كزيارة جديدة مستقلة"))id=dup.id;
+ const old=DB.find(r=>r.id===id),done=Object.keys(S.a).length;
+ let geo=old&&old.geo?old.geo:null;
+ if(!old){try{const r=await geoGet();if(r&&r.p)geo=r.p;else geoNote(r&&r.e)}catch(e){geoNote("na")}}
+ const rec={name:n,adm,t:S.t||"u",nu:isNU()?1:0,pc:pcU(),mn:(S.mn||"").trim(),mp:(S.mp||"").trim(),date:S.d||"",sc:colScores(S.a),a:S.a,ord:old?old.ord:Date.now(),ts:Date.now(),hr:Object.assign({},S.hr),ho:(S.ho||"").trim(),nt:Object.assign({},S.nt||{}),cust:(S.cust||[]).map(c=>Object.assign({},c)),geo:geo,...(old&&old.fu?{fu:old.fu}:{})};
+ id=id||"f"+Date.now().toString(36);
+ try{await putRec(id,rec);S.eid=id;S.geo=geo;sv();if(window.phMigrate)await phMigrate(id);
+  let saves=+(localStorage.getItem("ohssc")||0)+1;try{localStorage.setItem("ohssc",saves)}catch(e){}
+  $("msg").textContent=(old?"تم تحديث ":"تم حفظ ")+n+(!old&&!geo?" — بدون ختم الموقع":"")+(done<I.length?` (لم يتم تقييم ${I.length-done} بند)`:"")+(dbh?"":" — على هذا الجهاز فقط")+(saves%10==0?" — تذكير: خد نسخة احتياطية من صفحة المحفوظة":"")}
+ catch(er){$("msg").textContent="تعذر الحفظ"}};
+
+/* ---------- الإكسل: ملف xlsx مبني من الصفر بنفس شكل الجدول ---------- */
+const X=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+const W=[10.2,9.2,11.5,11.1,9.5,5.9,5.9,5.9,6,5.9,5.9,6.8,5.6,5.9,7.6,5,5.9,6.4,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,6.4,5.9,5.9,6.4,5.9,5.9,5.9,8.6,5.9,5.9,5.9,5.9,5.9,5,10];
+const ST={hg:2,hw:3,hs:4,fac:5,sc:6,pct:7,help:8,fs:9,fb:10,title:1};
+function sheetXml(list,first){
+ const rows={},mg=[];
+ const put=(ref,v,s,f)=>{const m=ref.match(/^([A-Z]+)(\d+)$/),r=+m[2];(rows[r]=rows[r]||[]).push({c:colNum(m[1]),ref,v,s,f})};
+ const merge=(rg,s,v)=>{mg.push(rg);const[a,b]=rg.split(":"),m1=a.match(/^([A-Z]+)(\d+)$/),m2=b.match(/^([A-Z]+)(\d+)$/);
+  for(let r=+m1[2];r<=+m2[2];r++)for(let c=colNum(m1[1]);c<=colNum(m2[1]);c++){const ref=colName(c)+r;put(ref,(ref==a?v:undefined),s)}};
+ merge("A1:AR1",0);merge("A2:AR2",ST.title,HDR.A2);
+ ["A3","B3","C3","D3","E3"].forEach(k=>merge(k+":"+k[0]+"4",ST.hg,HDR[k]));
+ merge("F3:V4",ST.hg,HDR.F3);merge("W3:AM4",ST.hg,HDR.W3);merge("AN3:AN4",ST.hg,HDR.AN3);merge("AO3:AP3",ST.hg,HDR.AO3);merge("AQ3:AR3",ST.hg,HDR.AQ3);
+ ["AO4","AP4","AQ4","AR4"].forEach(k=>put(k,HDR[k],ST.hs));
+ SCOL.forEach(c=>put(c+5,HDR[c+"5"],ST.hw));
+ const h={1:94.5,2:25.5,3:13.5,4:56.25,5:187.5};
+ list.forEach((r,i)=>{const n=first+i;h[n]=31.5;
+  put("A"+n,"الدقهلية",ST.fac);put("B"+n,r.adm||"",ST.fac);put("C"+n,r.name||"",ST.fac);put("D"+n,"المديرية",ST.fac);put("E"+n,fd(r.date),ST.fac);
+  SCOL.forEach(c=>put(c+n,+(r.sc||{})[c]||0,ST.sc));
+  const t=tot(r);
+  put("AN"+n,t/300,ST.pct,`SUM(AT${n})`);const V=(r.fu&&r.fu.v)||[];[["AO","AP",0],["AQ","AR",1]].forEach(([d,q,i])=>{put(d+n,V[i]?fd(V[i].d):undefined,ST.sc);put(q+n,V[i]?V[i].p/100:undefined,V[i]?ST.pct:ST.sc)});
+  put("AS"+n,t,ST.help,`SUM(F${n}:AM${n})`);put("AT"+n,t/300,ST.help,`SUM(AS${n}/300)`)});
+ const f=first+list.length,last=f-1;
+ put("A"+f,"تاريخ     /   /   ",ST.fs);put("X"+f,"تاريخ     /   /   ",ST.fs);
+ const sg={C:"مدير ادارة الصحة المهنية",K:"المدير الوقائي",S:"وكيل الوزارة ",Y:"مدير ادارة الصحة المهنية",AE:"المدير الوقائي",AM:"وكيل الوزارة "};
+ Object.keys(sg).forEach(c=>put(c+(f+1),sg[c],ST.fb));
+ const avg=list.reduce((s,r)=>s+tot(r),0)/Math.max(list.length,1)/300;
+ put("AP"+(f+1),avg,ST.pct,`AVERAGE(AN${first}:AN${last})`);
+ const body=Object.keys(rows).map(Number).sort((a,b)=>a-b).map(r=>{
+  const cs=rows[r].sort((a,b)=>a.c-b.c).map(c=>{
+   if(c.f)return`<c r="${c.ref}" s="${c.s}"><f>${c.f}</f><v>${c.v}</v></c>`;
+   if(c.v===undefined)return`<c r="${c.ref}" s="${c.s}"/>`;
+   if(typeof c.v=="number")return`<c r="${c.ref}" s="${c.s}"><v>${c.v}</v></c>`;
+   return`<c r="${c.ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`}).join("");
+  return`<row r="${r}"${h[r]?` ht="${h[r]}" customHeight="1"`:""}>${cs}</row>`}).join("");
+ return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0"${first==6&&list.__sel?' tabSelected="1"':''}/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${body}</sheetData><mergeCells count="${mg.length}">${mg.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`}
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="7"><font><sz val="11"/><name val="Aptos Narrow"/></font><font><sz val="16"/><name val="Simplified Arabic"/></font><font><b/><sz val="8"/><name val="Simplified Arabic"/></font><font><b/><sz val="7"/><name val="Simplified Arabic"/></font><font><b/><sz val="12"/><name val="Aptos Narrow"/></font><font><sz val="8"/><name val="Aptos Narrow"/></font><font><b/><sz val="11"/><name val="Aptos Narrow"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD8D8D8"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="9" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const CT=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(files){
+ const te=new TextEncoder(),parts=[],cen=[];let off=0;
+ files.forEach(f=>{const nm=te.encode(f.name),d=te.encode(f.data),cr=crc(d);
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,33,true);lh.setUint32(14,cr,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+  parts.push(new Uint8Array(lh.buffer),nm,d);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,0,true);ch.setUint16(14,33,true);ch.setUint32(16,cr,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length});
+ const cl=cen.reduce((s,a)=>s+a.length,0),en=new DataView(new ArrayBuffer(22));en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cl,true);en.setUint32(16,off,true);
+ const all=[...parts,...cen,new Uint8Array(en.buffer)],out=new Uint8Array(all.reduce((s,a)=>s+a.length,0));let p=0;all.forEach(a=>{out.set(a,p);p+=a.length});return out}
+function buildXlsx(recs){
+ const G=[],idx={};recs.forEach(r=>{const a=r.adm||"بدون إدارة";if(!(a in idx)){idx[a]=G.length;G.push({a,l:[]})}G[idx[a]].l.push(r)});
+ const used=new Set(),names=G.map(g=>{let n=(g.a.replace(/[\[\]:*?\/\\]/g,"").trim()||"ادارة").slice(0,31),k=2,b=n;while(used.has(n))n=b.slice(0,28)+" "+k++;used.add(n);return n});
+ const files=[{name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${G.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`},
+ {name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+ {name:"xl/workbook.xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${names.map((n,i)=>`<sheet name="${X(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`},
+ {name:"xl/_rels/workbook.xml.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${G.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${G.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+ {name:"xl/styles.xml",data:STYLES}];
+ G.forEach((g,i)=>files.push({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(g.l,6)}));
+ return zip(files)}
+async function saveFile(name,data,type){
+ let dl=null;try{dl=await window.claude?.use("downloads")}catch(e){}
+ if(dl){await dl.save({filename:name,data});return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$("xl").onclick=async()=>{
+ const m=$("msg2");const L=window.xlList?xlList():sorted();if(!L.length){m.textContent="لا توجد منشآت مطابقة للتصدير";return}
+ try{await saveFile("تجميع_الصحة_المهنية.xlsx",buildXlsx(L),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");m.textContent="تم حفظ ملف الإكسل ("+L.length+" منشأة)"}
+ catch(e){m.textContent=e&&e.code=="declined"?"":"تعذر حفظ الملف"}};
+
+/* ---------- استيراد ملف إكسل (نفس شكل الإكسل المجمع) وإضافته للمحفوظات ---------- */
+async function unzipX(buf){
+ const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();let e=u.length-22;
+ while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("zip");
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};
+ for(let i=0;i<n;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=td.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);F[nm]={m,raw:u.subarray(st,st+cs)}}
+ return async nm=>{const f=F[nm];if(!f)return null;if(f.m==0)return td.decode(f.raw);
+  const r=await new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();return td.decode(r)}}
+const xmlDoc=s=>new DOMParser().parseFromString(s,"application/xml");
+const els=(d,t)=>Array.from(d.getElementsByTagNameNS("*",t));
+const xdate=v=>{if(v==null||v==="")return"";if(typeof v=="number"&&v>20000){return new Date(Date.UTC(1899,11,30)+Math.round(v*864e5)).toISOString().slice(0,10)}
+ const s=String(v).trim(),m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+ return/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):""};
+async function readXlsx(buf){
+ const get=await unzipX(buf),wb=xmlDoc(await get("xl/workbook.xml")),rl=xmlDoc(await get("xl/_rels/workbook.xml.rels")),T={};
+ els(rl,"Relationship").forEach(r=>{let t=r.getAttribute("Target");t=t.replace(/^\//,"");T[r.getAttribute("Id")]=t.startsWith("xl/")?t:"xl/"+t});
+ const ss=await get("xl/sharedStrings.xml"),SS=ss?els(xmlDoc(ss),"si").map(si=>els(si,"t").map(t=>t.textContent).join("")):[];
+ const out=[];
+ for(const sh of els(wb,"sheet")){
+  const rid=sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||sh.getAttribute("r:id"),txt=await get(T[rid]);if(!txt)continue;
+  for(const row of els(xmlDoc(txt),"row")){
+   const rn=+row.getAttribute("r"),C={};
+   els(row,"c").forEach(c=>{const col=(c.getAttribute("r")||"").replace(/\d+/g,""),t=c.getAttribute("t"),v=c.getElementsByTagNameNS("*","v")[0];let val;
+    if(t=="s")val=v?SS[+v.textContent]:"";else if(t=="inlineStr")val=els(c,"t").map(x=>x.textContent).join("");else if(t=="str")val=v?v.textContent:"";else val=v&&v.textContent!==""?+v.textContent:undefined;
+    if(val!==undefined&&val!=="")C[col]=val});
+   if(rn<6||!C.C||typeof C.C!="string")continue;
+   const sc={};let has=0;SCOL.forEach(c=>{const v=C[c];if(typeof v=="number"){sc[c]=v;has=1}else sc[c]=0});
+   if(!has)continue;
+   out.push({name:String(C.C).trim(),adm:String(C.B||sh.getAttribute("name")||"").trim(),date:xdate(C.E),sc})}}
+ return out}
+$("im").onclick=()=>$("imf").click();
+const readCsv=t=>{t=t.replace(/^\uFEFF/,"");const rows=[];let cur=[""],q=0;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){cur[cur.length-1]+='"';i++}else q=0}else cur[cur.length-1]+=c}
+  else if(c=='"')q=1;else if(c==',')cur.push("");else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;rows.push(cur);cur=[""]}
+  else cur[cur.length-1]+=c}
+ if(cur.length>1||cur[0]!=="")rows.push(cur);
+ const out=[];
+ for(const r of rows){const name=(r[2]||"").trim();if(!name)continue;
+  const sc={};let has=0;SCOL.forEach((c,i)=>{const v=parseFloat(r[5+i]);if(!isNaN(v)){sc[c]=v;has=1}else sc[c]=0});
+  if(!has)continue;
+  out.push({name,adm:(r[1]||"").trim(),date:xdate(r[4]),sc})}
+ return out};
+$("imf").onchange=async e=>{
+ const m=$("msg2"),files=[...e.target.files];e.target.value="";if(!files.length)return;
+ const pend=[],errs=[];
+ for(const f of files){
+  try{let rows;
+   if(/\.csv$/i.test(f.name))rows=readCsv(await f.text());
+   else{if(typeof DecompressionStream=="undefined")throw new Error("المتصفح لا يدعم قراءة ملفات الإكسل");rows=await readXlsx(await f.arrayBuffer())}
+   if(!rows.length)throw new Error("لم يُعثر على بيانات بنفس شكل الجدول المجمع");
+   pend.push(...rows)}
+  catch(er){errs.push(f.name+": "+(er&&er.message?er.message:"ملف غير صالح"))}}
+ if(!pend.length){m.textContent="لم تتم إضافة أي منشأة. "+errs.join(" — ");return}
+ const dupn=pend.filter(r=>DB.find(x=>x.name===r.name&&x.adm===r.adm)).length;
+ $("imsum").textContent="سيتم استيراد "+pend.length+" منشأة"+(dupn?" ("+dupn+" لها سجل سابق سيُحدَّث أو يُتخطَّى)":"")+(errs.length?" — تعذّر: "+errs.join(" — "):"");
+ $("imlst").innerHTML=pend.map(r=>`<div>• ${esc(r.name)} <small style="color:var(--m)">${esc(r.adm||"")}</small></div>`).join("");
+ $("imdlg").hidden=false;
+ $("imok").onclick=async()=>{$("imdlg").hidden=true;let add=0,upd=0,skip=0,k=0;
+  for(const r of pend){const d=DB.find(x=>x.name===r.name&&x.adm===r.adm);
+   if(d&&d.a){skip++;continue}
+   const id=d?d.id:"f"+Date.now().toString(36)+(k++).toString(36);
+   try{await putRec(id,{name:r.name,adm:r.adm,date:r.date||(d&&d.date)||"",sc:r.sc,ord:d?d.ord:Date.now()+k,ts:Date.now(),imp:1});d?upd++:add++}catch(er){}}
+  m.textContent=(add||upd?`تمت إضافة ${add} وتحديث ${upd} منشأة`:"لم تتم إضافة أي منشأة")+(skip?` — تخطّيت ${skip} لأن لها استمارة محفوظة بتفاصيلها`:"")};
+ $("imno").onclick=()=>{$("imdlg").hidden=true;m.textContent="تم إلغاء الاستيراد"}};
+/* ---------- المتابعة + التذكير + المقارنة ---------- */
+const DUE_H=7,DUE_N=30;
+const p2=n=>String(n).padStart(2,"0"),fy=t=>t.getFullYear()+"-"+p2(t.getMonth()+1)+"-"+p2(t.getDate());
+const td=()=>fy(new Date());
+const addD=(d,n)=>{const t=new Date((d||td())+"T12:00:00");t.setDate(t.getDate()+n);return fy(t)};
+const stOf=(r,k)=>((r.fu||{}).s||{})[k]||{};
+const geoGet=()=>new Promise(res=>{if(!navigator.geolocation)return res({e:"na"});let done=0;const fin=v=>{if(done)return;done=1;res(v)};
+ try{navigator.geolocation.getCurrentPosition(p=>fin({p:{lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),t:new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}}),er=>fin({e:(er&&er.code)||2}),{timeout:6000,maximumAge:60000});setTimeout(()=>fin({e:3}),7000)}catch(e){fin({e:"na"})}});
+let geoWarned=0;
+function geoNote(e){if(geoWarned)return;geoWarned=1;const el=$("geon");if(!el)return;
+ let t="تعذّر تحديد الموقع: تأكد من تفعيل خدمة الموقع (GPS) على الهاتف وجرّب في مكان مفتوح.";
+ if(e===1)t="المتصفح رفض إذن الموقع فلم يُسجَّل ختم المكان. للتفعيل: فعّل خدمة الموقع على الهاتف، ثم اسمح لمتصفح Chrome بالوصول للموقع من إعدادات الهاتف ← التطبيقات ← Chrome ← الأذونات ← الموقع، ومن Chrome نفسه: الإعدادات ← إعدادات المواقع الإلكترونية ← الموقع ← سماح. ملاحظة: عند فتح الملف كملف محلي قد لا يعرض المتصفح طلب الإذن تلقائياً.";
+ else if(e==="na")t="هذا المتصفح لا يدعم تحديد الموقع، فلن يُسجَّل ختم المكان.";
+ el.innerHTML='<span>⚠ ختم الموقع لا يعمل — '+t+' الحفظ يعمل بشكل طبيعي بدون الختم.</span><button type="button" id="geonx" aria-label="إخفاء التنبيه">✕</button>';
+ el.hidden=false;$("geonx").onclick=()=>{el.hidden=true}}
+const due=(r,g)=>addD(r.date,g.hi?DUE_H:DUE_N);
+function negs(r){const o=[];
+ if(r.a)itemsFor(r).forEach(x=>{const k=r.a[x.id];if(k==null)return;const q=x.o[k];if(q.f<0||scx(x,k)>=x.m)return;o.push({k:"i"+x.id,t:x.l+(q.f==0?" — غير مستوفى":" — مستوفى جزئياً"),hi:HRI(x)})});
+ HRK.forEach(([k,t])=>{if((r.hr||{})[k])o.push({k:"h"+k,t,hi:1})});
+ if(r.ho)o.push({k:"hot",t:r.ho,hi:1});(r.cust||[]).forEach(c=>o.push({k:c.id,t:c.t,hi:c.sev=="h"?1:0,sev:c.sev,nt:c.nt}));return o}
+function fuPct(r){let t=0,M=0;itemsFor(r).forEach(x=>{M+=x.m;const k=r.a&&r.a[x.id];if(k==null)return;t+=stOf(r,"i"+x.id).st=="f"?x.m:scx(x,k)});return r.nu?(M?t/M*100:0):t/3}
+function alertBar(){let n=0,ov=0;const F=new Set();let dn=0;
+ DB.forEach(r=>negs(r).forEach(g=>{if(stOf(r,g.k).st=="f")return;const dd=due(r,g);
+  if(g.hi){n++;F.add(r.id);if(dd<td())ov++}else if(dd<=addD(td(),5))dn++}));
+ $("alr").innerHTML=(n?`<div class="al">⚠ تذكير: ${n} سلبية عالية الخطورة لم تُتلافَ في ${F.size} منشأة${ov?` — منها ${ov} متأخرة عن الموعد`:""}<br><button id="gf">فتح المتابعة</button></div>`:"")+(dn?`<div class="al" style="background:#b45309">⏰ ${dn} سلبية عادية اقترب موعد تلافيها (٥ أيام أو أقل) أو تأخرت<br><button id="gf2">فتح المتابعة</button></div>`:"");
+ if(n)$("gf").onclick=()=>show("F");if(dn)$("gf2").onclick=()=>show("F")}
+let FUHI=0;
+function renderFU(){
+ $("fa").style.cssText=FUHI?"":"background:var(--p);color:#fff";$("fh").style.cssText=FUHI?"background:var(--p);color:#fff":"";
+ const L=sorted().map(r=>({r,N:negs(r).map(g=>({...g,s:stOf(r,g.k)})).filter(g=>!FUHI||g.hi)})).filter(z=>z.N.length);
+ const hc=z=>z.N.filter(g=>g.hi&&g.s.st!="f").length;L.sort((a,b)=>hc(b)-hc(a));
+ $("fvl").innerHTML=L.length?L.map(({r,N})=>{const op=N.filter(g=>g.s.st!="f");
+  return`<div class="card fu" data-r="${esc(r.id)}"><b>${esc(r.name)}</b> <small class="pc">${esc(r.adm||"")}</small><div class="pc">التقييم الأول <bdi dir="ltr">${(tot(r)/3).toFixed(1)}%</bdi> ← بعد المتابعة <bdi dir="ltr">${(r.a?fuPct(r):tot(r)/3).toFixed(1)}%</bdi> — المتبقي ${op.length} من ${N.length}</div>${window.spark?spark(r):""}`+
+  N.sort((a,b)=>(a.s.st=="f")-(b.s.st=="f")||b.hi-a.hi).map(g=>{const dd=due(r,g),f=g.s.st=="f",late=!f&&dd<td();
+   return`<div class="it" style="${g.hi&&!f?"border-color:var(--r)":""}">${g.hi?'<span class="hi">⚠ عالي الخطورة </span>':""}${esc(g.t)}<div class="pc ${late?"dueo":""}">الموعد: ${fd(dd)}${late?" — متأخر":""}${f?" — تم التلافي في "+fd(g.s.d):""}</div><div class="st" data-k="${g.k}">${[["o","لم يتم","r"],["p","جاري","w"],["f","تم التلافي","g"]].map(([s,t,c])=>`<button data-s="${s}" class="${(g.s.st||"o")==s?"on "+c:""}">${t}</button>`).join("")}</div></div>`}).join("")+
+  `<div class="rb"><button data-v="1">تسجيل زيارة متابعة</button>${r.mp&&op.some(g=>g.hi)?'<button data-w="1">تذكير واتساب للمدير</button>':""}</div></div>`}).join(""):'<div class="empty">لا توجد سلبيات مطلوب متابعتها.<br><small>المتابعة تعمل على المنشآت المحفوظة بتفاصيل استمارتها.</small></div>'}
+const waRem=r=>{const ph=r.mp.replace(/\D/g,"").replace(/^00/,"").replace(/^0/,"20").replace(/^1(?=\d{9}$)/,"201");
+ const L=negs(r).filter(g=>g.hi&&stOf(r,g.k).st!="f").map(g=>"• "+g.t+" (الموعد "+fd(due(r,g))+")"+(window.FIX_TXT&&FIX_TXT(g)?"\n"+FIX_TXT(g):""));
+ return"https://wa.me/"+ph+"?text="+encodeURIComponent(["إدارة الصحة المهنية — تذكير: "+r.name,"يرجى سرعة تلافي السلبيات عالية الخطورة التالية:"].concat(L).join("\n"))};
+$("fa").onclick=()=>{FUHI=0;renderFU()};$("fh").onclick=()=>{FUHI=1;renderFU()};
+$("fv").onclick=async e=>{const b=e.target.closest("button"),c=b&&b.closest(".fu");if(!c)return;
+ const r=DB.find(x=>x.id===c.dataset.r);if(!r)return;const fu=r.fu=r.fu||{s:{},v:[]};fu.v=fu.v||[];
+ if(b.dataset.w){window.open(waRem(r),"_blank");return}
+ if(b.dataset.s)fu.s[b.closest(".st").dataset.k]={st:b.dataset.s,d:td()};
+ else if(b.dataset.v){fu.v.push({d:td(),p:+fuPct(r).toFixed(1)});$("fm").textContent="تم تسجيل زيارة متابعة لـ "+r.name}
+ else return;
+ const{id,...rec}=r;try{await putRec(id,rec)}catch(er){$("fm").textContent="تعذر الحفظ"}
+ renderFU();alertBar()};
+const bar=(v,m,c)=>`<div class="t"><i style="width:${m?Math.min(100,v/m*100):0}%;background:${c}"></i></div>`;
+function chart(t,rows,m,u,c1,c2){return`<h2>${t}</h2><div class="vc">`+rows.map(a=>`<div class="vg"><div class="vb">${[[a[1],c1],a.length>2?[a[2],c2]:null].filter(Boolean).map(([v,c])=>{const h=m?Math.min(100,v/m*100):0;return`<div class="vo"><small style="bottom:${h}%">${v}${u}</small><i style="height:${h}%;background:${c}"></i></div>`}).join("")}</div><span>${esc(a[0])}</span></div>`).join("")+"</div>"}
+let CMPH="";
+$("cv").onclick=e=>{if(!e.target.closest("#cpdf"))return;
+ $("rep").innerHTML=`<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bk2" style="flex:1">رجوع</button><button class="big" id="pr2" style="flex:1">حفظ كـ PDF / طباعة</button></div><div style="--p:#0b6b63;--g:#157347;--r:#b42318;--b:#cfdad8;--m:#5f7075;--t:#000"><div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>مقارنة أداء الإدارات الصحية — ${fd(td())}</h1>${CMPH}</div>`;
+ ["cv","top","alr"].forEach(i=>$(i).hidden=true);$("rep").hidden=false;scrollTo(0,0);
+ $("bk2").onclick=()=>{$("rep").hidden=true;["cv","top","alr"].forEach(i=>$(i).hidden=false)};
+ $("pr2").onclick=()=>window.print()};
+function renderCmp(){
+ const D=DB.filter(r=>r.a?(r.nu||Object.keys(r.a).length>=IH.length):tot(r)>0);
+ if(!D.length){$("cvl").innerHTML='<div class="empty">لا توجد منشآت مكتملة التقييم للمقارنة.</div>';return}
+ const G={};D.forEach(r=>{const k=r.adm||"بدون إدارة";(G[k]=G[k]||[]).push(r)});
+ const C1=[],C2=[],C3=[];
+ Object.keys(G).forEach(a=>{const rs=G[a],av=f=>+(rs.reduce((s,r)=>s+f(r),0)/rs.length).toFixed(1);let hi=0,all=0,fx=0;
+  C1.push([a,av(r=>tot(r)/3),av(r=>r.a?fuPct(r):tot(r)/3)]);
+  rs.forEach(r=>negs(r).forEach(g=>{const f=stOf(r,g.k).st=="f";all++;if(f)fx++;if(g.hi&&!f)hi++}));
+  C2.push([a,hi]);C3.push([a,all?Math.round(fx/all*100):0])});
+ const so=(A,i)=>A.sort((x,y)=>y[i]-x[i]);
+ const CH=chart("متوسط نسبة التقييم لكل إدارة",so(C1,2),100,"%","var(--p)","var(--g)")+'<div class="pc"><span style="color:var(--p)">■</span> التقييم الأول &nbsp; <span style="color:var(--g)">■</span> بعد المتابعة</div>'+
+ chart("سلبيات عالية الخطورة لم تُتلافَ",so(C2,1),Math.max(1,...C2.map(x=>x[1])),"","var(--r)")+chart("نسبة تلافي السلبيات",so(C3,1),100,"%","var(--g)");CMPH=CH+`<div class="pc">الرسوم تشمل المنشآت المكتملة التقييم فقط: ${D.length} من ${DB.length} منشأة</div>`;$("cvl").innerHTML='<button class="big" id="cpdf">استخراج PDF للرسوم البيانية</button>'+CMPH}
+function refreshAll(){alertBar();if(!$("fv").hidden)renderFU();if(!$("cv").hidden)renderCmp();if(!$("tv").hidden&&window.renderSt)renderSt()}
+const _rs=renderSaved;renderSaved=function(){_rs();refreshAll();if(window.xlFill)xlFill()};
+window.__build=buildXlsx;window.__docx=buildDocx;window.__db=()=>DB;
+
+/* ---------- التقرير ---------- */
+$("go").onclick=()=>{useI();RC=null;if(!(S.n||"").trim()){fs.focus();fs.style.borderColor="var(--r)";return}$("dlg").hidden=false};
+const SEL=[];const upd=()=>document.querySelectorAll("#chs .ch").forEach(b=>b.classList.toggle("sel",SEL.includes(b.textContent)));
+$("chs").onclick=e=>{const b=e.target.closest(".ch");if(!b)return;const n=b.textContent,i=SEL.indexOf(n);i<0?SEL.push(n):SEL.splice(i,1);upd()};
+$("ot").onclick=()=>{$("oi").hidden=false;$("on").focus()};
+$("ok").onclick=()=>{const v=$("on").value.trim();if(!v)return;if(!SEL.includes(v))SEL.push(v);if(![...document.querySelectorAll("#chs .ch")].some(b=>b.textContent===v)){const c=document.createElement("button");c.className="ch";c.textContent=v;$("chs").appendChild(c)}$("on").value="";upd()};
+$("cf").onclick=()=>{if(!SEL.length){const t=$("cf");t.textContent="اختر اسمًا واحدًا على الأقل";setTimeout(()=>{t.textContent="تأكيد وإنشاء التقرير"},2000);return}build([...SEL].sort((x,y)=>(y.includes("رحاب"))-(x.includes("رحاب"))).join("، "))};
+const ACT0="تم الاجتماع بالسيد الدكتور مدير الوحدة وفريق السلامة والصحة المهنية بالإدارة، وتم عرض السلبيات ومناقشة إمكانية تلافيها، على أن تتخذ كافة الإجراءات اللازمة لتلافي تلك السلبيات قصيرة الأمد خلال الأسبوع ومخاطبة الإدارات المعنية بالمديرية.";
+function repBody(w){
+ TL={};const N=RC?negList():[];if(!RC)I.forEach(x=>{const k=S.a[x.id];if(k==null)return;const o=x.o[k],r=sc(x);if(o.f<0||r.s>=r.m)return;N.push("• "+nTx(x,o.f))});
+ if(!RC)N.push(...custN());
+ const dt=fd(S.d);
+ return`<div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>تقرير مرور على ${esc(S.n)}</h1>${dt?`<p style="text-align:center"><b>التاريخ: ${dt}</b></p>`:""}${S.geo?`<p style="text-align:center"><small>إحداثيات موقع المرور: ${S.geo.lat}, ${S.geo.lon}${S.geo.t?" — وقت التسجيل: "+S.geo.t:""}</small></p>`:""}<div class="tw"><table><thead><tr><th style="width:22%">${isH()?"المستشفى":"الوحدة"}</th><th>السلبيات</th><th style="width:34%">الإجراءات المتخذة</th></tr></thead><tbody><tr><td>${esc(S.n)}</td><td>${N.length?N.map(t=>`<div>${esc(t)}</div>`).join(""):"لا توجد سلبيات"}</td><td>${actTxt(N.length)}</td></tr></tbody></table></div><p><b>${w.includes("،")?"القائمون بالمرور":"القائم بالمرور"}: ${esc(w)}</b></p><div class="sg"><div>مدير إدارة الصحة المهنية<br>د/ رحاب حسان</div><div>مدير عام الطب الوقائي<br>د/ لمياء محمد الإمام</div><div>وكيل المديرية للطب الوقائي<br>د/ تامر الطنبولي</div></div>`}
+const actTxt=n=>{if(n===0)return "تم الاطلاع على اشتراطات السلامة والصحة المهنية بالمنشأة وتبين استيفاؤها، مع التنبيه بالحفاظ على هذا المستوى.";return isH()?ACT0.replace("مدير الوحدة","مدير المستشفى"):ACT0};
+/* استنتاج البنود الناقصة من درجة العمود في الإكسل: نجرب كل توليفات درجات البنود ونطابقها مع الدرجة المسجلة */
+const R1=v=>Math.round(v*10)/10;
+/* مرادفات لتنويع صياغة السلبيات وعدم تكرار كلمة واحدة */
+/* البادئة بتتحدد حسب معنى البند (وجود / التزام / إجراء / وسيلة / سجل-عقد / حالة) ومع تدوير المرادفات لتجنب التكرار */
+let TL={};
+const PL={E:[["عدم وجود ",4],["عدم وجود ",4],["غياب ",4],["افتقار المنشأة إلى ",4],["خلو المنشأة من ",4],["عدم توفر ",4],["نقص في ",0],["عدم كفاية ",0],["قصور في ",0],["ضعف في ",0]],
+C:[["عدم ",12],["قصور في ",0],["تقصير في ",0],["ضعف في ",0],["تدني مستوى ",0],["ضعف مستوى ",0]],
+A:[["عدم ",12],["قصور في ",0],["تقصير في ",0],["ضعف في ",0]],
+Q:[["نقص في ",0],["عدم كفاية ",0],["قصور في ",0],["ضعف في ",0],["عدم وجود ",4],["غياب ",4]],
+D:[["نقص في ",0],["عدم استيفاء ",0],["قصور في ",0],["عدم كفاية ",0],["ضعف في ",0],["عدم وجود ",4],["غياب ",4]],
+S:[["قصور في ",0],["ضعف في ",0],["تدني مستوى ",0],["تقصير في ",0],["ضعف مستوى ",0],["خلل في ",0],["تراجع في ",0],["نواقص في ",0],["ملاحظات على ",0]]};
+const cls=l=>/^(ال)?التزام/.test(l)?"C":/^(وجود|توافر)/.test(l)?"E":/^(تنفيذ|تدريب|إجراء |تسجيل|تطعيم|تطهير|أخذ|تلافي|متابعة|مشاركة|إلمام|تأمين|ترصيص|استيفاء|خلو|تقييم)/.test(l)?"A":/^(وسائل|طفايات|أجهزة|اللوحات|واقيات|حنفيات|أماكن)/.test(l)?"Q":/^(التراخيص|عقود|السجل|سجل|خطة|جهاز|برنامج|استمارات|الشهادات|قرار)/.test(l)?"D":"S";
+/* صياغة السلبيات: لا يوجد / عدم وجود / غير موجودة / غير مؤمنة فقط */
+function NG0(l,zero){const b=/^باقي بنود /.test(l),core=l.replace(/^باقي بنود /,""),k=cls(core),fem=w=>/(ات|ة)$/.test(w);
+ if(!b&&/^تأمين /.test(core)){const r=core.replace(/^تأمين\s+/,"");return r+(fem(r.split(" ")[0])?" غير مؤمنة":" غير مؤمن")}
+ const c=core.replace(/^(وجود|توافر)\s+/,"").replace(/^الالتزام/,"التزام"),opts=["لا يوجد ","عدم وجود "];
+ if(!b&&k=="E"&&c.split(" ").length<=3)opts.push("");
+ let p=opts[0];opts.forEach(o=>{if((TL[o]||0)<(TL[p]||0))p=o});TL[p]=(TL[p]||0)+1;
+ if(p==="")return c+(fem(c.split(" ")[0])?" غير موجودة":" غير موجود");
+ return p+(b?"باقي بنود ":"")+c}
+const NT={"وجود ترخيص إدارة المنشأة": ["ترخيص إدارة المنشأة", "ترخيص إدارة المنشأة غير موجود", "عدم وجود ترخيص إدارة المنشأة (تم الانتهاء من الإجراءات)", null], "وجود ترخيص الأشعة": ["ترخيص الأشعة", "ترخيص الأشعة غير موجود", "عدم وجود ترخيص الأشعة (تم الانتهاء من الإجراءات)", null], "وجود ترخيص المصاعد": ["ترخيص المصاعد", "ترخيص المصاعد غير موجود", "عدم وجود ترخيص المصاعد (تم الانتهاء من الإجراءات)", null], "وجود ترخيص المولدات الكهربائية": ["ترخيص المولدات الكهربائية", "ترخيص المولدات الكهربائية غير موجود", "عدم وجود ترخيص المولدات الكهربائية (تم الانتهاء من الإجراءات)", null], "وجود ترخيص تداول النفايات": ["ترخيص تداول النفايات", "ترخيص تداول النفايات غير موجود", "عدم وجود ترخيص تداول النفايات (تم الانتهاء من الإجراءات)", null], "وجود ترخيص وحدة المعالجة": ["ترخيص وحدة المعالجة", "ترخيص وحدة المعالجة غير موجود", "عدم وجود ترخيص وحدة المعالجة (تم الانتهاء من الإجراءات)", null], "تنفيذ اشتراطات الحماية المدنية": ["تنفيذ اشتراطات الحماية المدنية", null, null, "a"], "وجود خطة الطوارئ والإخلاء والحريق": ["خطة الطوارئ والإخلاء والحريق", "خطة الطوارئ والإخلاء والحريق غير موجودة", "عدم وجود بيانات كاملة بخطة الطوارئ والإخلاء والحريق", null], "تدريب العاملين على خطة الطوارئ": ["تدريب العاملين على خطة الطوارئ", null, null, "a"], "تدريب 25% من العاملين على أعمال الدفاع المدني": ["تدريب 25% من العاملين على أعمال الدفاع المدني", null, null, "a"], "وجود سجل التدريب الداخلي على الدفاع المدني والحريق": ["سجل التدريب الداخلي على الدفاع المدني والحريق", "سجل التدريب الداخلي على الدفاع المدني والحريق غير موجود", null, null], "وجود عقد التخلص الآمن من المخلفات الطبية الخطرة": ["عقد للتخلص الآمن من المخلفات الطبية الخطرة", "عقد التخلص الآمن من المخلفات الطبية الخطرة غير موجود", null, null], "وجود عقد التخلص الآمن من المخلفات الكيميائية": ["عقد للتخلص الآمن من المخلفات الكيميائية", "عقد التخلص الآمن من المخلفات الكيميائية غير موجود", null, null], "وجود عقد التخلص الآمن من المخلفات العادية": ["عقد للتخلص الآمن من المخلفات العادية", "عقد التخلص الآمن من المخلفات العادية غير موجود", null, null], "وجود عقد صيانة دورية سارٍ للمصاعد": ["عقد صيانة دورية ساري للمصاعد", null, null, null], "وجود عقد صيانة دورية سارٍ للمولدات الكهربائية": ["عقد صيانة دورية ساري للمولدات الكهربائية", null, null, null], "وجود عقد صيانة دورية سارٍ لأجهزة الإطفاء": ["عقد صيانة دورية ساري لأجهزة الإطفاء", null, null, null], "وجود عقود صيانة للأجهزة والمعدات غير الطبية": ["عقود صيانة للأجهزة والمعدات غير الطبية", "عقود صيانة الأجهزة والمعدات غير الطبية غير موجودة", null, null], "وجود عقود صيانة للأجهزة والمعدات الطبية": ["عقود صيانة للأجهزة والمعدات الطبية", "عقود صيانة الأجهزة والمعدات الطبية غير موجودة", null, null], "وجود عقد صيانة دورية سارٍ لشبكة الغازات": ["عقد صيانة دورية ساري لشبكة الغازات", null, null, null], "وجود سجل بيئي مستوفى البيانات": ["سجل بيئي مستوفى البيانات", "السجل البيئي غير موجود", "عدم وجود سجل بيئي مستوفى البيانات", null], "إجراء القياسات البيئية لبيئة العمل سنويا": ["إجراء القياسات البيئية لبيئة العمل سنويا", null, null, "a"], "وجود سجل المواد الكيميائية وصحيفة السلامة (SDS)": ["سجل المواد الكيميائية وصحيفة السلامة (SDS)", "سجل المواد الكيميائية وصحيفة السلامة (SDS) غير موجود", null, null], "استيفاء السجلات الطبية والمهنية": ["سجلات طبية ومهنية", null, "عدم وجود جميع السجلات الطبية والمهنية", null], "إجراء الكشف الطبي المهني الدوري للعاملين": ["إجراء الكشف الطبي المهني الدوري للعاملين", null, "عدم إجراء الكشف الطبي المهني الدوري على جميع العاملين", "a"], "وجود قرار تشكيل جهاز السلامة والصحة المهنية": ["قرار تشكيل جهاز السلامة والصحة المهنية", "قرار تشكيل جهاز السلامة والصحة المهنية غير موجود", null, null], "وجود قرار تشكيل لجنة السلامة والصحة المهنية": ["قرار تشكيل لجنة السلامة والصحة المهنية", "قرار تشكيل لجنة السلامة والصحة المهنية غير موجود", null, null], "تدريب أعضاء جهاز السلامة والصحة المهنية": ["تدريب أعضاء جهاز السلامة والصحة المهنية", null, null, "a"], "تدريب أعضاء لجنة السلامة والصحة المهنية": ["تدريب أعضاء لجنة السلامة والصحة المهنية", null, null, "a"], "وجود سجل محاضر اجتماعات اللجنة معتمد": ["سجل معتمد لمحاضر اجتماعات اللجنة", "سجل محاضر اجتماعات اللجنة المعتمد غير موجود", null, null], "تنفيذ توصيات اللجنة": ["تنفيذ توصيات اللجنة", null, "عدم تنفيذ جميع توصيات اللجنة", "a"], "وجود برنامج رفع الوعي عن مخاطر بيئة العمل": ["برنامج لرفع الوعي عن مخاطر بيئة العمل", "برنامج رفع الوعي عن مخاطر بيئة العمل غير موجود", null, null], "وجود سجل المرور اليومي على أعمال السلامة والصحة المهنية": ["سجل المرور اليومي على أعمال السلامة والصحة المهنية", "سجل المرور اليومي على أعمال السلامة والصحة المهنية غير موجود", null, null], "تلافي سلبيات المرورات اليومية لآخر شهر": ["تلافي سلبيات المرورات اليومية لآخر شهر", null, "عدم تلافي جميع سلبيات المرورات اليومية لآخر شهر", "a"], "وجود الشهادات الصحية السارية للعاملين المتداولين للأغذية": ["شهادات صحية سارية للعاملين المتداولين للأغذية", "الشهادات الصحية السارية للعاملين المتداولين للأغذية غير موجودة", null, null], "وجود سجل متابعة الحالة الصحية للعاملين المتداولين للأغذية": ["سجل لمتابعة الحالة الصحية للعاملين المتداولين للأغذية", "سجل متابعة الحالة الصحية للعاملين المتداولين للأغذية غير موجود", null, null], "وجود سياسات السلامة والصحة المهنية": ["سياسات للسلامة والصحة المهنية", "سياسات السلامة والصحة المهنية غير موجودة", null, null], "وجود خطط وبرامج للسلامة والصحة المهنية": ["خطط وبرامج للسلامة والصحة المهنية", "خطط وبرامج السلامة والصحة المهنية غير موجودة", null, null], "إلمام المدير بتوصيات محضر اللجنة": ["إلمام المدير بتوصيات محضر اللجنة", null, null, "a"], "متابعة المدير تنفيذ التوصيات وتلافي السلبيات": ["متابعة المدير لتنفيذ التوصيات وتلافي السلبيات", null, null, "a"], "إلمام المدير بخطة الطوارئ": ["إلمام المدير بخطة الطوارئ", null, null, "a"], "مشاركة المدير في المناورة الميدانية": ["مشاركة المدير في المناورة الميدانية", null, null, "a"], "وجود طفايات بودرة": ["طفايات بودرة", "طفايات بودرة غير موجودة", null, null], "وجود طفايات رغوي": ["طفايات رغوية", "طفايات رغوية غير موجودة", null, null], "وجود طفايات ثاني أكسيد الكربون": ["طفايات ثاني أكسيد الكربون", "طفايات ثاني أكسيد الكربون غير موجودة", null, null], "وجود طفايات تلقائية": ["طفايات تلقائية", "طفايات تلقائية غير موجودة", null, null], "وجود حنفيات وصناديق حريق مكتملة": ["حنفيات وصناديق حريق مكتملة", null, null, null], "صلاحية وسائل الإطفاء": ["وسائل إطفاء صالحة", null, null, null], "وجود وسائل الإطفاء في الأماكن المخصصة لها": ["وسائل الإطفاء في الأماكن المخصصة لها", null, null, null], "وجود وسائل الإطفاء في جميع الأقسام": ["وسائل الإطفاء في جميع الأقسام", null, null, null], "وجود أجهزة إنذار": ["أجهزة إنذار", "أجهزة الإنذار غير موجودة", null, null], "وجود اللوحات الإرشادية وعلامات التحذير من مخاطر بيئة العمل": ["لوحات إرشادية وعلامات تحذير من مخاطر بيئة العمل", "اللوحات الإرشادية وعلامات التحذير من مخاطر بيئة العمل غير موجودة", null, null], "خلو مخارج ومسالك الهروب من العوائق": ["عوائق", "وجود عوائق بمخارج ومسالك الهروب", null, "s"], "توافر وسائل الوقاية الشخصية المناسبة لتعرضات بيئة العمل": ["وسائل وقاية شخصية مناسبة لتعرضات بيئة العمل", "وسائل الوقاية الشخصية المناسبة لتعرضات بيئة العمل غير موجودة", null, null], "التزام العاملين بارتداء وسائل الوقاية الشخصية": ["التزام العاملين بارتداء وسائل الوقاية الشخصية", null, null, "a"], "الالتزام بإجراءات التخزين الآمن للمخلفات الطبية الخطرة": ["الالتزام بإجراءات التخزين الآمن للمخلفات الطبية الخطرة", null, null, "a"], "الالتزام بإجراءات التخزين الآمن للمخلفات الكيميائية": ["الالتزام بإجراءات التخزين الآمن للمخلفات الكيميائية", null, null, "a"], "توافر مصدر مياه صحي": ["مصدر مياه صحي", "مصدر المياه الصحي غير موجود", null, null], "تطهير خزانات مياه الشرب دوريا": ["تطهير خزانات مياه الشرب دوريا", null, null, "a"], "أخذ عينات دورية من خزانات مياه الشرب": ["أخذ عينات دورية من خزانات مياه الشرب", null, null, "a"], "تطهير دوري لخزانات وحدة معالجة مياه الغسيل الكلوي": ["التطهير الدوري لخزانات وحدة معالجة مياه الغسيل الكلوي", null, null, "a"], "توافر شبكة صرف صحي": ["شبكة صرف صحي", "شبكة الصرف الصحي غير موجودة", null, null], "توافر حمامات كافية للرجال والسيدات": ["حمامات كافية للرجال والسيدات", null, null, null], "توافر حمامات لذوي الإعاقة": ["حمامات لذوي الإعاقة", "حمامات لذوي الإعاقة غير موجودة", null, null], "توافر أماكن لتغيير الملابس للعاملين": ["أماكن لتغيير الملابس للعاملين", "أماكن تغيير الملابس للعاملين غير موجودة", null, null], "توافر بيئة نظيفة داخل المنشأة": ["بيئة نظيفة داخل المنشأة", null, null, "e"], "توافر بيئة نظيفة خارج المنشأة": ["بيئة نظيفة خارج المنشأة", null, null, "e"], "وجود عقد سارٍ لمكافحة القوارض": ["عقد ساري لمكافحة القوارض", "عقد مكافحة القوارض غير موجود", null, null], "وجود عقد سارٍ مع شركة متخصصة لتطهير خزانات المياه": ["عقد ساري مع شركة متخصصة لتطهير خزانات المياه", "عقد التطهير مع شركة متخصصة لخزانات المياه غير موجود", null, null], "وجود سجل تحديد المخاطر وتقييم الخطورة في بيئة العمل": ["سجل لتحديد المخاطر وتقييم الخطورة في بيئة العمل", "سجل تحديد المخاطر وتقييم الخطورة في بيئة العمل غير موجود", null, null], "الالتزام بسياسة غسيل الأيدي": ["الالتزام بسياسة غسيل الأيدي", null, null, "a"], "الالتزام بارتداء الواقيات الشخصية": ["الالتزام بارتداء الواقيات الشخصية", null, null, "a"], "الالتزام بسياسة منع الوخز": ["الالتزام بسياسة منع الوخز", null, null, "a"], "تطعيم العاملين المستحقين ضد الالتهاب الكبدي (ب)": ["تطعيم العاملين المستحقين ضد الالتهاب الكبدي (ب)", null, "عدم استكمال جرعات تطعيم العاملين المستحقين ضد الالتهاب الكبدي (ب)", "a"], "تطعيم المستحقين ضد الأنفلونزا الموسمية": ["تطعيم المستحقين ضد الأنفلونزا الموسمية", null, null, "a"], "إجراءات الوقاية من الوطأة الحرارية": ["إجراءات للوقاية من الوطأة الحرارية", null, null, null], "إجراءات الوقاية من البرودة": ["إجراءات للوقاية من البرودة", null, null, null], "جودة التهوية": ["تهوية جيدة", null, null, "e"], "إجراءات الوقاية من الضوضاء": ["إجراءات للوقاية من الضوضاء", null, null, null], "إجراءات الوقاية من الاهتزازات": ["إجراءات للوقاية من الاهتزازات", null, null, null], "مناسبة الإضاءة": ["إضاءة مناسبة", null, null, "e"], "ترصيص حجرات الأشعة": ["ترصيص حجرات الأشعة", null, null, "a"], "توافر الواقيات الشخصية المرصصة": ["واقيات شخصية مرصصة", "الواقيات الشخصية المرصصة غير موجودة", null, null], "وجود البادج فيلم ومعايرته": ["بادج فيلم", "بادج فيلم غير موجود", "عدم وجود معايرة للبادج فيلم", null], "تأمين الآلات والمعدات": ["الآلات والمعدات غير مؤمنة", "الآلات والمعدات غير مؤمنة", null, "s"], "الترتيب والنظام": ["ترتيب ونظام", null, null, "e"], "سلامة المباني والأرضيات": ["مباني وأرضيات سليمة", null, null, "e"], "جودة التخزين": ["تخزين جيد", null, null, "e"], "تأمين تانك السولار": ["تانك السولار غير مؤمن", "تانك السولار غير مؤمن", null, "s"], "تأمين إسطوانات البوتاجاز": ["إسطوانات البوتاجاز غير مؤمنة", "إسطوانات البوتاجاز غير مؤمنة", null, "s"], "تأمين تانك الأكسجين": ["تانك الأكسجين غير مؤمن", "تانك الأكسجين غير مؤمن", null, "s"], "تأمين إسطوانات الأكسجين": ["إسطوانات الأكسجين غير مؤمنة", "إسطوانات الأكسجين غير مؤمنة", null, "s"], "وجود إجراءات للوقاية من المخاطر الكهربائية": ["إجراءات للوقاية من المخاطر الكهربائية", null, null, null], "وجود إجراءات للوقاية من المخاطر الكيميائية": ["إجراءات للوقاية من المخاطر الكيميائية", null, null, null], "الالتزام بسياسة منع التدخين في المنشأة": ["الالتزام بسياسة منع التدخين في المنشأة", null, null, "a"], "توافر استمارات تسجيل حالات التسمم بالمواد الكيميائية والمبيدات": ["استمارات لتسجيل حالات التسمم بالمواد الكيميائية والمبيدات", "استمارات تسجيل حالات التسمم بالمواد الكيميائية والمبيدات غير موجودة", null, null], "تسجيل حالات التسمم بالاستمارات": ["تسجيل حالات التسمم بالاستمارات", null, null, "a"], "توافر استمارات تسجيل إصابات الطرق وما عدا الطرق": ["استمارات لتسجيل إصابات الطرق وما عدا الطرق", "استمارات تسجيل إصابات الطرق وما عدا الطرق غير موجودة", null, null], "تسجيل حالات الإصابات بالاستمارات": ["تسجيل حالات الإصابات بالاستمارات", null, null, "a"]};
+function NG(l,zero){const e=NT[l];if(!e)return NG0(l,zero);const[N,S,P,only]=e;
+ if(only==="a")return zero?"عدم "+N:(P||"عدم استيفاء "+N+" بالكامل");
+ let o=[];if(zero||!P){if(only==="s"&&S)o=[S];else{o=["عدم وجود "+N];if(only!=="e"){o.push("لا يوجد "+N);if(S)o.push(S)}}}
+ if(!zero&&P)return P;
+ if(!zero&&!o.length)o=["عدم وجود "+N];
+ if(!zero){if(only==="s"&&S)return S;return "عدم استيفاء "+N+" بالكامل"}
+ let p=o[0];o.forEach(x=>{if((TL[x]||0)<(TL[p]||0))p=x});TL[p]=(TL[p]||0)+1;return p}
+const QP=l=>NG(l,0),NO=x=>NG(x.l,1);
+const ITC={};IH.forEach(x=>{(ITC[x.c]=ITC[x.c]||[]).push(x)});
+function negText(x,val){return x.m-val<1e-9?null:(val<1e-9?(x.v||NO(x)):QP(x.l))}
+function inferCol(c,score){
+ const it=ITC[c]||[],mx=CMX[c];if(score>=mx-1e-9)return[];
+ const V=it.map(x=>[...new Set(x.o.map((o,k)=>scx(x,k)))].sort((a,b)=>a-b));
+ const mn=[],mxs=[];let a=0,b=0;for(let i=it.length-1;i>=0;i--){a+=V[i][0];b+=V[i][V[i].length-1];mn[i]=a;mxs[i]=b}
+ const sol=[],cur=[],T=0.11;let over=0;
+ (function go(i,sum){if(sol.length>=3000){over=1;return}
+  if(i==it.length){if(Math.abs(sum-score)<=T)sol.push(cur.slice());return}
+  if(sum+mn[i]>score+T||sum+mxs[i]<score-T)return;
+  for(const v of V[i]){cur[i]=v;go(i+1,sum+v)}})(0,0);
+ if(!sol.length)return["• "+QP(it[0].g||CL[c])];
+ const out=[];let certain=0;
+ it.forEach((x,i)=>{const all=sol.every(s=>x.m-s[i]>1e-9&&Math.abs(s[i]-sol[0][i])<1e-9);if(all){certain+=x.m-sol[0][i];out.push("• "+negText(x,sol[0][i]))}});
+ const rest=R1(mx-score-certain);
+ if(rest>0.05)out.push("• "+QP((out.length?"باقي بنود ":"")+(it.length>1?(it[0].g||CL[c]):CL[c])));
+ return out}
+const custN=()=>(S.cust||[]).map(c=>"• "+c.t+(c.nt?" (ملاحظة: "+c.nt+")":""));
+function negList(){TL={};if(RC){return SCOL.filter(c=>CMX[c]).flatMap(c=>inferCol(c,+RC[c]||0))}const N=[],U={};I.forEach(x=>{const k=S.a[x.id];if(k==null)return;const o=x.o[k],r=sc(x);if(o.f<0||r.s>=r.m)return;N.push("• "+nTx(x,o.f))});return N.concat(custN())}
+function waLink(w){const N=negList(),dt=fd(S.d),ph=(S.mp||"").replace(/\D/g,"").replace(/^00/,"").replace(/^0/,"20").replace(/^1(?=\d{9}$)/,"201"),
+ msg=["مديرية الشئون الصحية بالدقهلية","الإدارة العامة للطب الوقائي","إدارة الصحة المهنية","","تقرير مرور على "+S.n,(dt?"التاريخ: "+dt:""),(isH()?"المستشفى: ":"الوحدة: ")+S.n,"","السلبيات:"].concat(N.length?N:["لا توجد سلبيات"],["","الإجراءات المتخذة:",actTxt(N.length),"",(w.includes("،")?"القائمون بالمرور: ":"القائم بالمرور: ")+w]).join("\n");
+ return "https://wa.me/"+ph+"?text="+encodeURIComponent(msg)}
+/* ---------- ملف Word (docx) مبني من الصفر ---------- */
+function repN(){TL={};if(RC)return negList();const N=[];I.forEach(x=>{const k=S.a[x.id];if(k==null)return;const o=x.o[k],r=sc(x);if(o.f<0||r.s>=r.m)return;N.push("• "+nTx(x,o.f))});return N.concat(custN())}
+function buildDocx(w){
+ const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?"<w:b/><w:bCs/>":""}<w:rtl/><w:sz w:val="${o.z||26}"/><w:szCs w:val="${o.z||26}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+ const par=(t,o={})=>`<w:p><w:pPr><w:bidi/><w:spacing w:before="${o.sp||0}" w:after="${o.af==null?60:o.af}"/>${o.c?'<w:jc w:val="center"/>':""}</w:pPr>${t===""?"":run(t,o)}</w:p>`;
+ const cell=(ps,wd,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${wd}" w:type="dxa"/>${o.sh?'<w:shd w:val="clear" w:color="auto" w:fill="E6ECEC"/>':""}</w:tcPr>${ps}</w:tc>`;
+ const bd=n=>`<w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="${n?"nil":"single"}" w:sz="6" w:space="0" w:color="000000"/>`).join("")}</w:tblBorders>`;
+ const tbl=(rows,ws,n)=>`<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="${ws.reduce((a,b)=>a+b,0)}" w:type="dxa"/>${bd(n)}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(x=>`<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>${rows}</w:tbl>`;
+ const N=repN(),dt=fd(S.d),ws=[2300,4600,3566];
+ const hdr=["مديرية الشئون الصحية بالدقهلية","الإدارة العامة للطب الوقائي","إدارة الصحة المهنية"].map(t=>par(t,{b:1})).join("");
+ const t1=tbl(`<w:tr>${cell(par(isH()?"المستشفى":"الوحدة",{b:1}),ws[0],{sh:1})}${cell(par("السلبيات",{b:1}),ws[1],{sh:1})}${cell(par("الإجراءات المتخذة",{b:1}),ws[2],{sh:1})}</w:tr><w:tr>${cell(par(S.n),ws[0])}${cell((N.length?N:["لا توجد سلبيات"]).map(t=>par(t)).join(""),ws[1])}${cell(par(actTxt(N.length)),ws[2])}</w:tr>`,ws);
+ const sg=[["مدير إدارة الصحة المهنية","د/ رحاب حسان"],["مدير عام الطب الوقائي","د/ لمياء محمد الإمام"],["وكيل المديرية للطب الوقائي","د/ تامر الطنبولي"]],sw=[3488,3488,3490];
+ const t2=tbl(`<w:tr>${sg.map((g,i)=>cell(par(g[0],{b:1,c:1,af:0})+par(g[1],{b:1,c:1}),sw[i])).join("")}</w:tr>`,sw,1);
+ const body=hdr+par("تقرير مرور على "+S.n,{b:1,c:1,z:34,sp:200,af:100})+(dt?par("التاريخ: "+dt,{b:1,c:1,sp:100,af:200}):"")+t1+par((w.includes("،")?"القائمون بالمرور: ":"القائم بالمرور: ")+w,{b:1,sp:200,af:400})+t2;
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+ return zip([{name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
+ {name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+ {name:"word/document.xml",data:doc}])}
+function build(w){
+ $("dlg").hidden=true;
+ $("rep").innerHTML=`<div class="no" style="display:flex;gap:8px;flex-wrap:wrap"><button class="big gh" id="bk" style="flex:1">رجوع للتعديل</button><button class="big" id="pr" style="flex:1">حفظ التقرير</button><button class="big" id="pp" style="flex:1">طباعة</button><button class="big" id="wd" style="flex:1;background:#2b579a;color:#fff">حفظ Word</button><button class="big" id="mm" style="flex:1">مذكرة رسمية</button><button class="big" id="shw" style="flex:1 1 100%;background:#25d366;color:#fff">مشاركة التقرير (واتساب وغيره)</button><a class="big" style="flex:1 1 100%;text-align:center;text-decoration:none;line-height:48px;border:1px solid #25d366;color:#25d366;background:#fff" href="${waLink(w)}" target="_blank" rel="noopener">إرسال نص عبر واتساب</a></div>`+repBody(w);
+ $("app").hidden=true;$("top").hidden=true;$("rep").hidden=false;scrollTo(0,0);
+ $("bk").onclick=()=>{$("rep").hidden=true;$("app").hidden=false;$("top").hidden=false};
+ $("pp").onclick=()=>window.print();
+ $("wd").onclick=async()=>{try{await saveFile("تقرير_مرور_"+(S.n||"").trim().replace(/[\\/:*?"<>|]/g,"")+".docx",buildDocx(w),"application/vnd.openxmlformats-officedocument.wordprocessingml.document")}catch(e){}};
+ $("shw").onclick=async()=>{try{const data=buildDocx(w),nm="تقرير_مرور_"+(S.n||"").trim().replace(/[\\/:*?"<>|]/g,"")+".docx",f=new File([data],nm,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"تقرير مرور "+(S.n||"")});else window.open(waLink(w),"_blank")}catch(e){}};
+ $("mm").onclick=()=>{if(window.memoShow)memoShow(w)};
+ $("pr").onclick=async()=>{try{const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرور</title><style>body{font:16px/1.8 Tahoma,Arial,sans-serif;max-width:800px;margin:0 auto;padding:16px}.hd{font-weight:700}h1{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;vertical-align:top;text-align:right}th{background:#e6ecec}.sg{display:flex;justify-content:space-between;text-align:center;margin-top:36px;gap:8px;font-weight:700}.sg div{flex:1}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png"></head><body>${repBody(w)}<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="sync.js"></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>`;
+  await saveFile("تقرير_مرور_"+(S.n||"").trim().replace(/[\\/:*?"<>|]/g,"")+".html",html,"text/html")}catch(e){}}}
+function frm(){
+const dt=(S.d||"").split("-").reverse().join("/"),R=v=>Math.round(v*10)/10,gs={},ps={};
+I.forEach(x=>{const r=sc(x),k=x.pt+"|"+x.g;gs[k]=gs[k]||[0,0];gs[k][0]+=r.s;gs[k][1]+=r.m;ps[x.pt]=ps[x.pt]||[0,0];ps[x.pt][0]+=r.s;ps[x.pt][1]+=r.m});
+const lab=x=>x.o.map((o,k)=>o.n+" ("+(S.a[x.id]===k?"✔":"&nbsp;&nbsp;&nbsp;")+")").join(" &nbsp; ");
+const tot=(p,i)=>{const q=ps[p];return `<tr class="gh"><td colspan="2"><b>${i?"نسبة التقييم الميدانى":"نسبة التقييم الدفترى"} &nbsp; ${q[1]?(q[0]/q[1]*100).toFixed(1):0} %</b></td><td><b>${R(q[1])}</b></td><td><b>${R(q[0])}</b></td></tr>`};
+let h="",p0="",g0="",n=0,A=0,B=0,pi=-1;
+I.forEach(x=>{
+if(x.pt!=p0){if(p0)h+=tot(p0,pi);p0=x.pt;pi++;g0="";n=0;h+=`<tr><th colspan="4">${p0}</th></tr>`}
+if(x.g!=g0){g0=x.g;n=0;if(g0){const q=gs[x.pt+"|"+g0];h+=`<tr class="gh"><td colspan="2"><b>${g0}</b></td><td><b>${R(q[1])}</b></td><td><b>${R(q[0])}</b></td></tr>`}}
+const r=sc(x);A+=r.s;B+=r.m;
+h+=x.g?`<tr><td>${++n}</td><td>${x.l} &nbsp; ${lab(x)}</td><td>${r.m}</td><td>${R(r.s)}</td></tr>`:`<tr><td colspan="2"><b>${x.l}</b> &nbsp; ${lab(x)}</td><td><b>${r.m}</b></td><td><b>${R(r.s)}</b></td></tr>`});
+h+=tot(p0,pi);
+const bl="(-----)";
+$("rep").innerHTML=`<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bk">رجوع للتعديل</button><button class="big" id="pr">طباعة</button></div>
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;border-bottom:2px solid #000;padding-bottom:6px"><div dir="rtl">وزارة الصحة والسكان<br>قطاع الطب الوقائي والصحة العامة<br>الإدارة المركزية لشئون البيئة<br>الإدارة العامة للصحة المهنية والصناعية</div><div dir="ltr">Ministry of Health and Population<br>Preventive Medicine and Public Health Sector<br>Central Administration for Environmental Affairs<br>General Directorate for Occupational and Industrial Health</div></div>
+<h1>استمارة تقييم إجراءات الصحة المهنية بالمنشآت الصحية</h1>
+<div style="font-size:13px"><b>أولاً: بيانات عامة:</b>
+<div class="ln">• <b>محافظة:</b> الدقهلية &nbsp;&nbsp; <b>تاريخ المرور:</b> ${dt||"--/--/----"}</div>
+<div class="ln">• <b>الإدارة الصحية / المنطقة الطبية:</b> ${esc(S.ad||"-----------")} &nbsp;&nbsp; <b>اسم المنشأة:</b> ${esc(S.n||"-----------")}</div>
+<div class="ln">• <b>تبعية المنشأة:</b> -------------- &nbsp;&nbsp; <b>العنوان:</b> --------------------</div>
+<div class="ln">• <b>اسم مدير المنشأة:</b> ${esc(S.mn||"--------------")} &nbsp;&nbsp; <b>تليفون المحمول:</b> ${esc(S.mp||"-----------")}</div>
+<div class="ln">• <b>إجمالي عدد العاملين:</b> (--------) عامل</div>
+<div class="ln">أطباء بشرى ${bl} &nbsp; أطباء أسنان ${bl} &nbsp; صيادلة ${bl} &nbsp; أخصائى علاج طبيعى ${bl} &nbsp; كيميائيين ${bl}<br>هيئة تمريض ${bl} &nbsp; فنيين ${bl} &nbsp; إداريين ${bl} &nbsp; خدمات معاونة ${bl} &nbsp; سائقين ${bl} &nbsp; أخرى ${bl}</div>
+<div class="ln">• <b>شركة الأمن والنظافة:</b> عدد أفراد الأمن (---) &nbsp; عدد عمال النظافة (---) &nbsp; أخرى (---) &nbsp; يوجد تعاقد: نعم ( ) &nbsp; لا ( )</div></div>
+<table class="ft"><thead><tr><th rowspan="2" style="width:6%">م</th><th rowspan="2">بنود التقييم</th><th colspan="2">تقييم الأداء</th></tr><tr><th style="width:11%">المستهدف</th><th style="width:11%">الدرجة</th></tr></thead><tbody>${h}
+<tr class="gh"><td colspan="2"><b>إجمالي التقييم للمنشأة</b></td><td><b>${R(B)}</b></td><td><b>${R(A)}</b></td></tr>
+<tr class="gh"><td colspan="2"><b>النسبة المئوية لتقييم المنشأة</b></td><td colspan="2"><b>${B?(A/B*100).toFixed(1):0} %</b></td></tr></tbody></table>
+<p class="ln"><b>مدير المنشأة مسئول عن الالتزام بتفعيل كافة إجراءات السلامة والصحة المهنية بالمنشأة طبقا لقانون العمل رقم 12 لسنة 2003 والمعدل بالقانون رقم 14 لسنة 2025</b></p>
+<p class="ln"><b>التوصيات:</b> تلافى جميع السلبيات المذكورة أعلاه</p>
+<div class="sg"><div>القائم بالتقييم<br>الاسم: ---------------<br>الوظيفة: ---------------<br>التوقيع: ---------------</div><div>مدير المنشأة<br>الاسم: ---------------<br>التوقيع: ---------------</div></div>
+<p style="text-align:center;font-weight:700;margin-top:18px">خاتم شعار الجمهورية</p>`;
+$("app").hidden=true;$("top").hidden=true;$("rep").hidden=false;scrollTo(0,0);
+$("bk").onclick=()=>{$("rep").hidden=true;$("app").hidden=false;$("top").hidden=false};
+$("pr").onclick=()=>window.print()}
+$("pf").onclick=frm;
+addEventListener("scroll",()=>{const y=scrollY;$("top").classList.toggle("mini",y>90);$("toTop").classList.toggle("show",y>500)},{passive:true});
+$("toTop").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+$("qc").onclick=()=>{$("q").value="";renderSaved();$("q").focus()};
+$("bkup").onclick=async()=>{if(!DB.length){$("msg2").textContent="لا توجد بيانات محفوظة للنسخ";return}
+ try{await saveFile("نسخة_احتياطية_الصحة_المهنية_"+td()+".json",JSON.stringify({v:1,app:"ohs",ts:Date.now(),db:DB,ph:window.PHOTOS||[]},null,1),"application/json");$("msg2").textContent="تم تنزيل النسخة الاحتياطية ("+DB.length+" منشأة)"}catch(e){$("msg2").textContent="تعذر تنزيل النسخة الاحتياطية"}};
+$("rst").onclick=()=>$("rstf").click();
+$("rstf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.db;
+  if(!Array.isArray(arr)||!arr.length)throw new Error("bad");
+  if(!confirm("سيتم دمج "+arr.length+" منشأة من النسخة الاحتياطية مع الحالية (الأحدث يغلب). متابعة؟"))return;
+  let a=0,u=0;
+  for(const r of arr){if(!r||!r.id||!r.name)continue;const ex=DB.find(x=>x.id===r.id),{id,...rec}=r;
+   if(ex){if((r.ts||0)>=(ex.ts||0)){await putRec(ex.id,rec);u++}}
+   else{await putRec(r.id,rec);a++}}
+  const phf2=window.phImport&&Array.isArray(j.ph)?await phImport(j.ph):0;
+  $("msg2").textContent="تمت الاستعادة: "+a+" جديدة و"+u+" محدّثة"+(phf2?" (تعذر استيراد "+phf2+" صورة: مساحة التخزين ممتلئة)":"");renderSaved()}
+ catch(er){$("msg2").textContent="ملف النسخة الاحتياطية غير صالح"}};
+$("fed").onclick=()=>{$("feta").value=JSON.stringify(F,null,1);$("femsg").style.color="var(--r)";$("femsg").textContent="";$("fedlg").hidden=false};
+$("feno").onclick=()=>$("fedlg").hidden=true;
+$("feok").onclick=()=>{try{const j=JSON.parse($("feta").value);if(!j||typeof j!="object"||Array.isArray(j))throw 0;
+ for(const k in j)if(!Array.isArray(j[k]))throw 0;
+ F=j;try{localStorage.setItem("ohsF",JSON.stringify(F))}catch(e){}
+ setFac();$("femsg").style.color="var(--g)";$("femsg").textContent="تم حفظ القوائم";setTimeout(()=>{$("fedlg").hidden=true},800)}
+ catch(er){$("femsg").style.color="var(--r)";$("femsg").textContent="صيغة غير صحيحة: لازم JSON بهيئة اسم الإدارة ثم قائمة المنشآت بين أقواس مربعة"}};
+$("ferst").onclick=()=>{try{localStorage.removeItem("ohsF")}catch(e){}
+ F=FDEF;setFac();$("feta").value=JSON.stringify(F,null,1);$("femsg").style.color="var(--g)";$("femsg").textContent="تمت الاستعادة للقوائم الأصلية"};
+initStore().then(()=>{$("dvn").hidden=!!dbh});
+</script>
+<script>
+/* ===== licensing core (identical in app & keygen) ===== */
+const LIC_SECRET="48917f45ec639aa1f371dfacba26df99";
+function sha256(b){const K=[];(function(){let n=2,c=0;while(c<64){let p=1;for(let i=2;i*i<=n;i++)if(n%i==0){p=0;break}if(p){K[c++]=(Math.pow(n,1/3)%1*4294967296)|0}n++}})();
+ const H=[];(function(){let n=2,c=0;while(c<8){let p=1;for(let i=2;i*i<=n;i++)if(n%i==0){p=0;break}if(p){H[c++]=(Math.pow(n,.5)%1*4294967296)|0}n++}})();
+ const l=b.length*8,w=[];const m=Array.from(b);m.push(128);while(m.length%64!=56)m.push(0);
+ for(let i=7;i>=0;i--)m.push(i>3?0:(l>>>(i*8))&255);
+ for(let o=0;o<m.length;o+=64){const x=new Array(64);for(let i=0;i<16;i++)x[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
+  for(let i=16;i<64;i++){const a=x[i-15],c=x[i-2];const s0=((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3),s1=((c>>>17)|(c<<15))^((c>>>19)|(c<<13))^(c>>>10);x[i]=(x[i-16]+s0+x[i-7]+s1)|0}
+  let [a,bb,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+x[i])|0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+ const out=[];H.forEach(v=>{for(let i=3;i>=0;i--)out.push((v>>>(i*8))&255)});return out}
+function hmac(key,msg){const e=s=>Array.from(new TextEncoder().encode(s));let k=e(key);if(k.length>64)k=sha256(k);while(k.length<64)k.push(0);
+ return sha256(k.map(x=>x^0x5c).concat(sha256(k.map(x=>x^0x36).concat(e(msg)))))}
+const licNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function codeFor(id){const h=hmac(LIC_SECRET,licNorm(id)).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase().slice(0,16);return h.match(/.{4}/g).join('-')}
+
+
+const LIC_ON=true; /* اجعلها false لإيقاف شاشة التفعيل */
+(async()=>{
+  if(!LIC_ON)return;
+  const OWNER_PHONE='201025361811';
+  const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('ohs-lic',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const kget=async k=>{try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return null}};
+  const kset=async(k,v)=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}};
+  const genId=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(12);crypto.getRandomValues(r);return Array.from(r,x=>A[x%A.length]).join('').match(/.{4}/g).join('-')};
+  let id=ls('ohs-did')||await kget('did');if(!id)id=genId();lset('ohs-did',id);await kset('did',id);
+  const valid=c=>c&&licNorm(c)===licNorm(codeFor(id));
+  if(valid(ls('ohs-lic')||await kget('lic')))return;
+  const o=document.createElement('div');o.id='lock';
+  o.style.cssText='position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:20px;direction:rtl';
+  o.innerHTML=`<div class="card" style="max-width:440px;margin:6vh auto;text-align:center;padding:20px">
+   <div style="font-weight:800;font-size:20px;color:var(--p)">استمارة تقييم الصحة المهنية</div>
+   <h3 style="color:var(--t);margin:14px 0 4px">تفعيل التطبيق</h3>
+   <p style="color:var(--m);margin:0 0 10px">ابعت الرقم التعريفي ده لمطوّر التطبيق وهيبعتلك كود تفعيل خاص بالجهاز ده بس.</p>
+   <div id="did" style="font-size:24px;font-weight:800;letter-spacing:2px;direction:ltr;background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:14px;margin:8px 0">${id}</div>
+   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="big gh" id="cp" style="width:auto;padding:0 16px;margin:6px 0">نسخ الرقم</button><button class="big" id="wa" style="width:auto;padding:0 16px;margin:6px 0;background:#25d366">إرسال عبر واتساب</button></div>
+   <label style="display:block;text-align:start;margin-top:10px;color:var(--m)">كود التفعيل</label>
+   <input id="code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:1px">
+   <div id="err" style="color:var(--r);min-height:22px;font-size:14px"></div>
+   <button class="big" id="go2">تفعيل</button></div>`;
+  document.body.appendChild(o);document.body.style.overflow='hidden';
+  o.querySelector('#cp').onclick=async()=>{const b=o.querySelector('#cp');try{await navigator.clipboard.writeText(id);b.textContent='تم النسخ ✔'}catch(e){const r=document.createRange();r.selectNodeContents(o.querySelector('#did'));getSelection().removeAllRanges();getSelection().addRange(r)}};
+  o.querySelector('#wa').onclick=()=>window.open('https://wa.me/'+OWNER_PHONE+'?text='+encodeURIComponent('رقم الجهاز لتفعيل استمارة الصحة المهنية: '+id),'_blank');
+  const go=async()=>{const c=o.querySelector('#code').value;if(valid(c)){lset('ohs-lic',c);await kset('lic',c);o.remove();document.body.style.overflow=''}else o.querySelector('#err').textContent='الكود غير صحيح لهذا الجهاز'};
+  o.querySelector('#go2').onclick=go;o.querySelector('#code').onkeydown=e=>{if(e.key==='Enter')go()};
+})();
+</script>
+
+</html>
+<script>
+/* ===== ميزات إضافية ===== */
+/* F1: إرشادات التلافي لبنود عالية الخطورة في التذكير */
+const FIXM={
+"تأمين إسطوانات الأكسجين":"كيفية التأمين: تثبيت الإسطوانة رأسياً بسلسلة أو حزام قوي في نقطة ثابتة بحيث لا يمكن وقوعها، بعيداً عن مصادر الحرارة والشمس المباشرة والزيوت والشحوم، مع تركيب غطاء الصمام عند عدم الاستخدام وتخزينها في مكان مهوّى",
+"أسطوانة الأكسجين":"كيفية التأمين: تثبيت الإسطوانة رأسياً بسلسلة أو حزام قوي في نقطة ثابتة بحيث لا يمكن وقوعها، بعيداً عن مصادر الحرارة والشمس المباشرة والزيوت والشحوم، مع تركيب غطاء الصمام عند عدم الاستخدام وتخزينها في مكان مهوّى",
+"تأمين تانك الأكسجين":"كيفية التأمين: تثبيت التانك على قاعدة ثابتة بعيداً عن مصادر الحرارة واللهب المكشوف، والتأكد من سلامة الصمامات والوصلات وعدم وجود تسريب، مع توفير لوحات تحذيرية",
+"تأمين تانك السولار":"كيفية التأمين: تثبيت التانك على قاعدة ثابتة في مكان مهوّى بعيداً عن اللهب، مع حاجز احتواء للتسريب وغطاء محكم وسلامة المحابس",
+"تأمين إسطوانات البوتاجاز":"كيفية التأمين: تثبيت الإسطوانة رأسياً في مكان مهوّى بعيداً عن الحرارة واللهب، وفحص الخرطوم والمنظم واستبدالهما عند التلف، وعدم تخزين إسطوانات احتياطية داخل الأقسام",
+"تأمين الآلات والمعدات":"كيفية التأمين: تغطية الأجزاء المتحركة الخطرة، وتثبيت المعدات على قواعد ثابتة، وفصل التيار قبل أي صيانة",
+"خلو مخارج ومسالك الهروب من العوائق":"كيفية التلافي: إزالة أي عوائق من مخارج ومسالك الهروب فوراً وإبقائها خالية في كل الأوقات، والتأكد من فتح الأبواب في اتجاه الخروج",
+"وجود إجراءات للوقاية من المخاطر الكهربائية":"كيفية التلافي: تأمين اللوحات والتوصيلات وتغطية أي أسلاك مكشوفة، وتركيب قواطع حماية وتأريض اللوحات",
+"وجود إجراءات للوقاية من المخاطر الكيميائية":"كيفية التلافي: توفير صحائف السلامة للمواد الكيميائية وتدريب العاملين عليها، مع توفير وسائل الوقاية المناسبة وأدوات التعامل مع الانسكاب",
+"سلامة المباني والأرضيات":"كيفية التلافي: إصلاح الشروخ والأرضيات التالفة فوراً وعزل المناطق الخطرة لحين الإصلاح",
+"لوحات الكهرباء":"كيفية التأمين: إغلاق اللوحات بأغطية محكمة والتأكد من التأريض وقواطع الحماية",
+"وصلات كهربائية":"كيفية التأمين: استبدال التوصيلات المكشوفة بكابلات سليمة معزولة",
+"المولد":"كيفية التأمين: تثبيت المولد على قاعدة ثابتة بعيداً عن ممرات العاملين مع التأريض والصيانة الدورية",
+"بلوعات الصرف":"كيفية التأمين: تغطية البلاعات والفتحات بأغطية محكمة فوراً",
+"زجاج مكسور يشكل خطورة":"كيفية التلافي: استبدال الزجاج المكسور فوراً وإزالة أي شظايا",
+"بلاعات أو فتحات صرف مفتوحة بدون غطاء":"كيفية التأمين: تغطية البلاعات والفتحات بأغطية محكمة فوراً",
+"أسلاك كهربائية عارية أو توصيلات مكشوفة":"كيفية التأمين: عزل الأسلاك العارية واستبدال التوصيلات التالفة فوراً وتركيب قواطع حماية",
+"لوحات كهرباء مفتوحة أو بدون تأريض/قواطع حماية":"كيفية التأمين: إغلاق اللوحات بأغطية محكمة والتأكد من التأريض وقواطع الحماية",
+"أسطوانات غاز/أكسجين أو تانكات غير مؤمنة":"كيفية التأمين: تثبيت الأسطوانات والتانكات رأسياً بسلاسل أو قواعد ثابتة بعيداً عن الحرارة واللهب"
+};
+const FIXC="كيفية التلافي: التعامل الفوري مع الخطر وتأمين الموقع وإزالة أسبابه، مع توثيق ما تم اتخاذه من إجراءات";
+function FIX_TXT(g){const b=g.t.split(" — ")[0];return FIXM[b]||(g.t.indexOf("إسطوانات الأكسجين")>=0?FIXM["تأمين إسطوانات الأكسجين"]:null)||((g.k||"")[0]=="c"&&g.hi?FIXC:null)}
+/* F2: البحث يشمل السلبيات */
+function rNgs(r){return nz(negs(r).map(g=>g.t).join(" "))}
+/* F4: تصدير مفلتر */
+function xlList(){const a=$("xfa")?$("xfa").value:"",m=$("xfm")?$("xfm").value:"";return sorted().filter(r=>(!a||r.adm===a)&&(!m||(r.date||"").slice(0,7)===m))}
+function xlFill(){if(!$("xfa"))return;const L=sorted(),adms=[...new Set(L.map(r=>r.adm||"بدون إدارة"))],mons=[...new Set(L.map(r=>(r.date||"").slice(0,7)).filter(Boolean))].sort().reverse();
+ const c1=$("xfa").value,c2=$("xfm").value;
+ $("xfa").innerHTML='<option value="">كل الإدارات</option>'+adms.map(a=>'<option'+(a===c1?' selected':'')+' value="'+esc(a)+'">'+esc(a)+'</option>').join("");
+ $("xfm").innerHTML='<option value="">كل الشهور</option>'+mons.map(m=>'<option'+(m===c2?' selected':'')+' value="'+m+'">'+m+'</option>').join("")}
+/* F5: ملاحظة لكل سلبية */
+function noteNeg(x){const k=S.a[x.id];return k!=null&&x.o[k]&&x.o[k].f>=0&&scx(x,k)<x.m-1e-9}
+function noteInp(x){const v=((S.nt||{})[x.id]||"").replace(/"/g,"&quot;");return '<input class="inote" data-n="'+x.id+'" placeholder="ملاحظة عن السلبية (اختياري)" value="'+v+'"'+(noteNeg(x)?"":" hidden")+">"}
+function nTx(x,f){return (f==0?(x.v||NO(x)):QP(x.l))+(S.nt&&S.nt[x.id]?" (ملاحظة: "+S.nt[x.id]+")":"")}
+$("list").oninput=e=>{const n=e.target.closest&&e.target.closest(".inote");if(!n)return;S.nt=S.nt||{};const v=n.value.trim();if(v)S.nt[n.dataset.n]=v;else delete S.nt[n.dataset.n];sv()};
+/* F6: لوحة الإحصائيات */
+function renderSt(){const D=DB.filter(r=>r.a?(r.nu||Object.keys(r.a).length>=IH.length):tot(r)>0);
+ const CNT={};let open=0,late=0;
+ DB.forEach(r=>negs(r).forEach(g=>{if(stOf(r,g.k).st=="f")return;open++;if(g.hi&&due(r,g)<td())late++;const b=g.t.split(" — ")[0];CNT[b]=(CNT[b]||0)+1}));
+ const avg=D.length?D.reduce((s,r)=>s+tot(r)/3,0)/D.length:0;
+ const totalF=Object.values(F).reduce((s2,a)=>s2+a.length,0);
+ const covered=DB.filter(r=>(F[r.adm]||[]).includes(r.name)).length;
+ const top=Object.entries(CNT).sort((x,y)=>y[1]-x[1]).slice(0,8);
+ $("tvl").innerHTML='<div class="stc">'+
+ '<div class="card"><b>'+DB.length+'</b>منشأة محفوظة</div><div class="card"><b>'+D.length+'</b>مكتملة التقييم</div><div class="card"><b>'+avg.toFixed(1)+'%</b>متوسط التقييم</div><div class="card"><b>'+open+'</b>سلبية مفتوحة</div><div class="card"><b style="color:var(--r)">'+late+'</b>عالية الخطورة متأخرة</div><div class="card"><b>'+(totalF?Math.round(covered/totalF*100):0)+'%</b>تغطية المرور على القوائم</div></div>'+
+ (top.length?chart("أكثر السلبيات تكراراً",top,Math.max.apply(null,top.map(x=>x[1])),"","var(--p)"):'<div class="empty">لا توجد سلبيات مسجلة بعد.</div>')}
+/* F7: منحنى تطور المنشأة */
+function spark(r){const pts=[+(tot(r)/3).toFixed(1)].concat(((r.fu&&r.fu.v)||[]).map(v=>v.p));if(pts.length<2)return"";
+ const W=100,H=56,x=i=>i/(pts.length-1)*W,y=v=>H-4-v/100*(H-8);
+ const pl=pts.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+ return '<svg class="spark" viewBox="0 0 100 56" preserveAspectRatio="none"><polyline points="'+pl+'" fill="none" stroke="var(--p)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'+pts.map((v,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2" fill="var(--g)"/>').join("")+"</svg>"+'<div class="pc">تطور النسبة: '+pts.map(v=>v+"%").join(" ← ")+"</div>"}
+/* F9: مذكرة رسمية */
+function memoShow(w){let N=[];
+ if(RC)N=negList().map(t=>({t:t.replace(/^• /,""),hi:0}));
+ else{I.forEach(x=>{const k=S.a[x.id];if(k==null)return;const o=x.o[k],r=sc(x);if(o.f<0||r.s>=r.m)return;N.push({t:nTx(x,o.f),hi:HRI(x)})});(S.cust||[]).forEach(c=>N.push({t:c.t+(c.nt?" (ملاحظة: "+c.nt+")":""),hi:c.sev=="h"?1:0}))}
+ const dt=fd(S.d);
+ const rows=N.map((g,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(g.t)+'</td><td>'+(g.hi?"خلال ٧ أيام":"خلال ٣٠ يومًا")+"</td></tr>").join("");
+ $("rep").innerHTML='<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bkm" style="flex:1">رجوع للتقرير</button><button class="big" id="prm" style="flex:1">طباعة المذكرة</button></div><div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>مذكرة</h1><p><b>السيد الأستاذ الدكتور/ مدير عام الطب الوقائي</b></p><p>تحية طيبة وبعد،،،</p><p>بتاريخ '+dt+' تم المرور على '+(isH()?"مستشفى":"وحدة")+' <b>'+esc(S.n)+'</b> التابعة لإدارة '+esc(S.adm||"")+' الصحية، وأسفر المرور عن رصد السلبيات التالية:</p><div class="tw"><table><thead><tr><th style="width:8%">م</th><th>السلبية</th><th style="width:24%">الموعد المطلوب للتلافي</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">لا توجد سلبيات</td></tr>')+'</tbody></table></div><p>برجاء التكرم بالتوجيه بسرعة تلافي هذه السلبيات في المواعيد المحددة، وموافاتنا بما تم اتخاذه من إجراءات.</p><p>وتفضلوا بقبول وافر الاحترام،،،</p><div class="sg"><div>مدير إدارة الصحة المهنية<br>د/ رحاب حسان</div></div>';
+ scrollTo(0,0);
+ $("bkm").onclick=()=>build(w);$("prm").onclick=()=>window.print()}
+/* F3: كشف متابعة مجمع للطباعة */
+$("fpr").onclick=()=>{const rows=[];sorted().forEach(r=>negs(r).forEach(g=>{const s2=stOf(r,g.k);if(s2.st=="f")return;rows.push([r,g,s2])}));
+ if(!rows.length){$("fm").textContent="لا توجد سلبيات مفتوحة للطباعة";return}
+ const trs=rows.map(([r,g,s2],i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.adm||"")+'</td><td>'+esc(g.t)+'</td><td>'+(g.sev=="m"?"متوسطة":g.hi?"عالية":"عادية")+'</td><td>'+fd(due(r,g))+'</td><td>'+(s2.st=="p"?"جاري التلافي":"لم يتم")+(due(r,g)<td()?" — متأخر":"")+"</td></tr>").join("");
+ $("rep").innerHTML='<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bk3" style="flex:1">رجوع</button><button class="big" id="pr3" style="flex:1">طباعة الكشف</button></div><div style="--p:#0b6b63;--g:#157347;--r:#b42318;--b:#cfdad8;--m:#5f7075;--t:#000"><div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>كشف متابعة السلبيات المفتوحة — '+fd(td())+'</h1><div class="tw"><table><thead><tr><th>م</th><th>المنشأة</th><th>الإدارة</th><th>السلبية</th><th>الخطورة</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>'+trs+'</tbody></table></div></div>';
+ ["fv","top","alr"].forEach(i=>$(i).hidden=true);$("rep").hidden=false;scrollTo(0,0);
+ $("bk3").onclick=()=>{$("rep").hidden=true;["fv","top","alr"].forEach(i=>$(i).hidden=false)};
+ $("pr3").onclick=()=>window.print()};
+/* F10: تذكير مجمع للمديرية */
+$("fwa").onclick=()=>{const G={};sorted().forEach(r=>negs(r).forEach(g=>{if(!g.hi||stOf(r,g.k).st=="f")return;const a=r.adm||"بدون إدارة";(G[a]=G[a]||[]).push([r,g])}));
+ const A=Object.keys(G);if(!A.length){$("fm").textContent="لا توجد سلبيات عالية الخطورة مفتوحة";return}
+ const L=["إدارة الصحة المهنية — تذكير مجمع بالسلبيات عالية الخطورة التي لم تُتلافَ:",""];
+ A.forEach(a=>{L.push("▸ "+a+":");const by={};G[a].forEach(([r,g])=>{(by[r.name]=by[r.name]||[]).push([r,g])});
+  Object.keys(by).forEach(n=>{L.push("• "+n+":");by[n].forEach(([r,g])=>L.push("- "+g.t+" (الموعد "+fd(due(r,g))+")"+(due(r,g)<td()?" — متأخر":"")))});L.push("")});
+ window.open("https://wa.me/?text="+encodeURIComponent(L.join("\n")),"_blank")};
+/* F8: ألبوم صور المنشأة */
+var PHOTOS=[],phdb=null,phItem=null,curAlb=null;
+function phInit(){return new Promise(res=>{let done=0;const fin=fb=>{if(done)return;done=1;
+  if(fb){phdb=null;try{PHOTOS=JSON.parse(localStorage.getItem("ohsph")||"[]")}catch(e){PHOTOS=[]}}res()};
+ try{const r=indexedDB.open("ohs-photos",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("ph",{keyPath:"id"});
+  r.onsuccess=()=>{phdb=r.result;const tx=phdb.transaction("ph").objectStore("ph").getAll();tx.onsuccess=()=>{if(done)return;done=1;PHOTOS=tx.result||[];
+   try{const ls=JSON.parse(localStorage.getItem("ohsph")||"[]"),miss=ls.filter(p=>p&&p.id&&p.data&&!PHOTOS.some(x=>x.id===p.id));
+    if(miss.length){PHOTOS=PHOTOS.concat(miss);miss.forEach(p=>{try{phdb.transaction("ph","readwrite").objectStore("ph").put(p)}catch(e){}})}
+    if(ls.length)localStorage.removeItem("ohsph")}catch(e){}
+   res()};tx.onerror=()=>fin(1)};
+  r.onerror=()=>fin(1);
+  r.onblocked=()=>fin(1);
+  setTimeout(()=>fin(1),2500)}catch(e){fin(1)}})}
+function phPut(p){return new Promise((res,rej)=>{p.id=p.id||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ const commit=()=>{const i=PHOTOS.findIndex(x=>x.id===p.id);if(i>=0)PHOTOS[i]=p;else PHOTOS.push(p);res(p)};
+ if(phdb){
+  const tx=phdb.transaction("ph","readwrite");tx.objectStore("ph").put(p);
+  tx.oncomplete=commit;tx.onerror=tx.onabort=()=>rej(tx.error||new Error("فشل تخزين الصورة"));
+ }else{
+  const i=PHOTOS.findIndex(x=>x.id===p.id),old=i>=0?PHOTOS[i]:null;
+  if(i>=0)PHOTOS[i]=p;else PHOTOS.push(p);
+  try{localStorage.setItem("ohsph",JSON.stringify(PHOTOS));res(p)}
+  catch(e){if(old)PHOTOS[i]=old;else PHOTOS=PHOTOS.filter(x=>x.id!==p.id);rej(e)}}})}
+function phDel(id){PHOTOS=PHOTOS.filter(p=>p.id!==id);if(phdb)phdb.transaction("ph","readwrite").objectStore("ph").delete(id);else try{localStorage.setItem("ohsph",JSON.stringify(PHOTOS))}catch(e){}}
+async function phDelFid(fid){for(const p of PHOTOS.filter(p=>p.fid===fid).slice())await phDel(p.id)}
+function curFid(){return S.eid||("n:"+(S.n||"").trim()+"|"+(S.adm||"").trim())}
+function phCnt(x){return PHOTOS.filter(p=>p.fid===curFid()&&p.iid===x.id).length}
+function phc2(fid){return PHOTOS.filter(p=>p.fid===fid).length}
+async function phMigrate(id){const k="n:"+(S.n||"").trim()+"|"+(S.adm||"").trim();for(const p of PHOTOS.filter(p=>p.fid===k).slice()){const nf=p.fid;p.fid=id;try{await phPut(p)}catch(e){p.fid=nf}}}
+async function phImport(arr){let failed=0;for(const p of arr){if(!p||!p.id||!p.data)continue;if(PHOTOS.some(x=>x.id===p.id))continue;try{await phPut(p)}catch(e){failed++}}return failed}
+function phShrink(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1280;let w=img.width,h=img.height;
+ if(w>M||h>M){const r=Math.min(M/w,M/h);w=Math.round(w*r);h=Math.round(h*r)}
+ const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+ URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",0.72))};img.onerror=rej;img.src=URL.createObjectURL(f)})}
+function lblOf(id){const x=I.find(y=>y.id===id);if(x)return x.l;const c=(S.cust||[]).find(z=>z.id===id);return c?c.t:""}
+function phOpen(i){phItem=i;$("phf").click()}
+$("phf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||phItem==null)return;
+ try{const data=await phShrink(f),il=lblOf(phItem);
+  await phPut({fid:curFid(),iid:phItem,il,d:S.d||td(),ts:Date.now(),data});
+  const btn=document.querySelector('button.cam[data-cam="'+phItem+'"],button.cam[data-ccam="'+phItem+'"]');if(btn)btn.textContent="📷 "+phCnt({id:phItem});
+  $("msg").textContent="تم حفظ الصورة في ألبوم المنشأة"}catch(er){const q=er&&(er.name=="QuotaExceededError"||er.name=="NS_ERROR_DOM_QUOTA_REACHED");$("msg").textContent=q?"لم تُحفظ الصورة: مساحة التخزين ممتلئة. احذف صوراً قديمة أو نزّل نسخة احتياطية ثم جرّب تاني":"لم تُحفظ الصورة: تعذر التخزين على الجهاز. جرّب مرة أخرى"}};
+function phAlbum(fid){curAlb=fid;const r=DB.find(x=>x.id===fid),ps=PHOTOS.filter(p=>p.fid===fid).sort((a,b)=>b.ts-a.ts);
+ $("phdt").textContent="ألبوم الصور: "+(r?r.name:"");
+ $("phdl").innerHTML=ps.length?'<div class="alb">'+ps.map(p=>'<figure><img src="'+p.data+'" data-v="'+p.id+'" alt=""><figcaption>'+esc(p.il||"")+'<br><small>'+fd(p.d||"")+'</small></figcaption><button class="dn" data-del="'+p.id+'" style="width:100%">حذف</button></figure>').join("")+"</div>":'<div class="empty">لا توجد صور محفوظة لهذه المنشأة بعد.<br>استخدم زرار 📷 جنب أي بند أثناء التقييم.</div>';
+ $("phdlg").hidden=false}
+$("phdc").onclick=()=>{$("phdlg").hidden=true;renderSaved()};
+$("phvc").onclick=()=>{$("phv").hidden=true};
+$("phdl").onclick=async e=>{const v=e.target.closest("img[data-v]"),d=e.target.closest("button[data-del]");
+ if(v){$("phvi").src=v.src;$("phv").hidden=false;return}
+ if(d){if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent="تأكيد الحذف؟";setTimeout(()=>{d.dataset.arm="";d.textContent="حذف"},3000);return}
+  await phDel(d.dataset.del);phAlbum(curAlb)}};
+let CSV="n";
+function paintCust(){const w=$("cst");if(!w)return;const L=S.cust||[];
+ w.innerHTML=L.map(c=>'<div class="it"><div class="l">'+esc(c.t)+' <small style="font-weight:700;color:'+(c.sev=="h"?"var(--r)":"var(--m)")+'">'+(c.sev=="h"?"⚠ عالي الخطورة":c.sev=="m"?"متوسطة":"عادية")+'</small></div><input class="inote" data-cn="'+c.id+'" placeholder="ملاحظة عن السلبية (اختياري)" value="'+String(c.nt||"").replace(/"/g,"&quot;")+'"><button type="button" class="cam" data-ccam="'+c.id+'" title="إضافة صورة توثيقية للسلبية">📷'+(phCnt({id:c.id})?" "+phCnt({id:c.id}):"")+'</button><button type="button" class="dn" data-cdel="'+c.id+'" style="width:auto">حذف</button></div>').join("")}
+$("adc").onclick=()=>{CSV="n";$("ct").value="";$("cnt2").value="";$("cerr").textContent="";document.querySelectorAll("#csev button").forEach(b=>b.className=b.dataset.v=="n"?"on w":"");$("cdlg").hidden=false};
+$("csev").onclick=e=>{const b=e.target.closest("button");if(!b)return;CSV=b.dataset.v;document.querySelectorAll("#csev button").forEach(x=>x.className=x===b?(CSV=="h"?"on r":CSV=="m"?"on w":"on g"):"")};
+$("cno").onclick=()=>{$("cdlg").hidden=true};
+$("cok").onclick=()=>{const t=$("ct").value.trim();if(!t){$("cerr").textContent="اكتب نص السلبية";return}
+ S.cust=S.cust||[];S.cust.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,sev:CSV,nt:$("cnt2").value.trim()});sv();$("cdlg").hidden=true;paintCust();$("msg").textContent="تمت إضافة السلبية — لا تنسَ حفظ المنشأة"};
+$("cst").oninput=e=>{const n=e.target.closest&&e.target.closest("[data-cn]");if(!n)return;const c=(S.cust||[]).find(z=>z.id===n.dataset.cn);if(c){c.nt=n.value.trim();sv()}};
+$("cst").onclick=async e=>{const d=e.target.closest("[data-cdel]"),p2=e.target.closest("[data-ccam]");
+ if(p2){phOpen(p2.dataset.ccam);return}
+ if(!d)return;
+ if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent="تأكيد الحذف؟";setTimeout(()=>{d.dataset.arm="";d.textContent="حذف"},3000);return}
+ S.cust=(S.cust||[]).filter(c=>c.id!==d.dataset.cdel);sv();paintCust();refreshAll()};
+/* ---------- الجولة الجديدة: F3 قوالب السلبيات الحرة ---------- */
+const CPRE=[["أسلاك كهربائية مكشوفة","h"],["أرضيات متهالكة تشكل خطورة","m"],["تراكم مخلفات بالمخزن","m"],["تهوية غير كافية ببعض الأقسام","n"],["إضاءة تالفة ببعض الأقسام","n"],["سلالم أو درابزين غير آمن","m"],["تسريب في شبكة المياه أو الصرف","n"],["عدم توفر حقيبة إسعافات أولية كاملة","m"]];
+$("cch").innerHTML=CPRE.map((c,i)=>'<button type="button" class="gh" style="width:auto;min-height:32px;padding:0 10px;font-size:13px;margin:0" data-cpre="'+i+'">'+c[0]+'</button>').join("");
+$("cch").onclick=e=>{const b=e.target.closest("[data-cpre]");if(!b)return;const c=CPRE[+b.dataset.cpre];$("ct").value=c[0];document.querySelector('#csev button[data-v="'+c[1]+'"]').click()};
+/* ---------- F4: طباعة استمارة فارغة ---------- */
+$("pfb").onclick=()=>{let h="",p0="",g0="";IH.forEach(x=>{if(x.pt!=p0){p0=x.pt;h+="<h2>"+p0+"</h2>"}if(x.g!=g0){g0=x.g;if(g0)h+="<h3>"+g0+"</h3>"}h+='<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #999;padding:3px 0;font-size:14px"><span>'+x.l+"</span><span style=white-space:nowrap>☐ توجد &nbsp; ☐ لا توجد &nbsp; ☐ لا ينطبق</span></div>"});
+ $("rep").innerHTML='<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bk4" style="flex:1">رجوع</button><button class="big" id="pr4" style="flex:1">طباعة</button></div><div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>استمارة تقييم الصحة المهنية بالمنشآت الصحية — بنود المرور</h1><p>الإدارة الصحية: .............................. &nbsp;&nbsp; المنشأة: .............................. &nbsp;&nbsp; التاريخ: ...../...../........</p>'+h;
+ ["app","top","alr"].forEach(i=>$(i).hidden=true);$("rep").hidden=false;scrollTo(0,0);
+ $("bk4").onclick=()=>{$("rep").hidden=true;["app","top","alr"].forEach(i=>$(i).hidden=false)};
+ $("pr4").onclick=()=>window.print()};
+/* ---------- F6: حفظ الألبوم كـ PDF ---------- */
+$("phpdf").onclick=()=>{const r=DB.find(x=>x.id===curAlb),ps=PHOTOS.filter(p2=>p2.fid===curAlb).sort((a,b)=>a.ts-b.ts);
+ if(!ps.length)return;
+ const fromSv=!$("sv").hidden;
+ $("rep").innerHTML='<div class="no" style="display:flex;gap:8px"><button class="big gh" id="bkp" style="flex:1">رجوع للألبوم</button><button class="big" id="prp" style="flex:1">طباعة / حفظ PDF</button></div><div class="hd">مديرية الشئون الصحية بالدقهلية<br>الإدارة العامة للطب الوقائي<br>إدارة الصحة المهنية</div><h1>ألبوم الصور التوثيقية: '+esc(r?r.name:"")+'</h1>'+ps.map(p2=>'<div style="margin:0 0 14px;break-inside:avoid"><img src="'+p2.data+'" style="max-width:100%;border:1px solid #999;border-radius:6px"><div style="font-size:14px"><b>'+esc(p2.il||"")+'</b> — '+fd(p2.d||"")+"</div></div>").join("");
+ ["app","sv","fv","cv","tv","top","alr"].forEach(i=>$(i).hidden=true);$("phdlg").hidden=true;$("rep").hidden=false;scrollTo(0,0);
+ $("bkp").onclick=()=>{$("rep").hidden=true;$(fromSv?"sv":"app").hidden=false;$("top").hidden=false;$("alr").hidden=false;$("phdlg").hidden=false};
+ $("prp").onclick=()=>window.print()};
+/* ---------- F7: سجل زيارات المنشأة ---------- */
+function hisShow(id){const r=DB.find(x=>x.id===id);if(!r)return;
+ const V=sorted().filter(x=>x.name===r.name&&x.adm===r.adm).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+ $("hist").textContent="سجل زيارات: "+r.name;
+ const CNT={};V.forEach(v=>negs(v).forEach(g=>{const b=g.t.split(" — ")[0];(CNT[b]=CNT[b]||{})[v.id]=1}));
+ const rep2=Object.keys(CNT).filter(k=>Object.keys(CNT[k]).length>1);
+ $("hisl").innerHTML=(V.length>1?'<div class="pc" style="margin-bottom:8px">تطور النسبة عبر الزيارات: '+V.map(v=>'<bdi dir="ltr">'+(tot(v)/3).toFixed(1)+"%</bdi>").join(" ← ")+"</div>":"")+V.map(v=>'<div class="card" style="margin-bottom:8px"><b>'+fd(v.date||"")+'</b> — <bdi dir="ltr">'+(tot(v)/3).toFixed(1)+'%</bdi> — '+negs(v).length+' سلبية'+(v.geo?' — <a href="https://maps.google.com/?q='+v.geo.lat+","+v.geo.lon+'" target="_blank" rel="noopener">📍 موقع المرور</a>':"")+"</div>").join("")+(rep2.length?'<div class="card" style="border-color:var(--r)"><b>سلبيات تتكرر في أكثر من زيارة:</b><br>'+rep2.map(esc).join("<br>")+"</div>":'<div class="pc">لا توجد سلبيات متكررة بين الزيارات.</div>');
+ $("hisdlg").hidden=false}
+$("hisc").onclick=()=>{$("hisdlg").hidden=true};
+/* ---------- F8: التقرير الشهري للمديرية (Word) ---------- */
+$("mon").onclick=async()=>{try{const m=td().slice(0,7),L=sorted().filter(r=>(r.date||"").slice(0,7)===m);
+ if(!L.length){$("msg2").textContent="لا توجد مرورات مسجلة هذا الشهر";return}
+ const G={};L.forEach(r=>{const a=r.adm||"بدون إدارة";(G[a]=G[a]||[]).push(r)});
+ const run=(t,o)=>{o=o||{};return`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?"<w:b/><w:bCs/>":""}<w:rtl/><w:sz w:val="${o.z||26}"/><w:szCs w:val="${o.z||26}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`};
+ const par=(t,o)=>{o=o||{};return`<w:p><w:pPr><w:bidi/><w:spacing w:after="60"/>${o.c?'<w:jc w:val="center"/>':""}</w:pPr>${run(t,o)}</w:p>`};
+ const cell=(ps,sh)=>`<w:tc><w:tcPr><w:tcW w:w="2200" w:type="dxa"/>${sh?'<w:shd w:val="clear" w:color="auto" fill="E6ECEC"/>':""}</w:tcPr>${ps}</w:tc>`;
+ const rows=[["الإدارة الصحية","عدد المنشآت","متوسط التقييم %","سلبيات مفتوحة","تم تلافيها"]];
+ Object.keys(G).forEach(a=>{const rs=G[a];let op=0,fx=0;
+  rs.forEach(r=>negs(r).forEach(g=>{if(stOf(r,g.k).st=="f")fx++;else op++}));
+  rows.push([a,String(rs.length),(rs.reduce((s2,r)=>s2+tot(r)/3,0)/rs.length).toFixed(1),String(op),String(fx)])});
+ const tbl=`<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="11000" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join("")}</w:tblBorders></w:tblPr>${rows.map((r2,i)=>`<w:tr>${r2.map(t=>cell(par(t,{b:1}),i==0?1:0)).join("")}</w:tr>`).join("")}</w:tbl>`;
+ const avgAll=(L.reduce((s2,r)=>s2+tot(r)/3,0)/L.length).toFixed(1);
+ const body=par("مديرية الشئون الصحية بالدقهلية — الإدارة العامة للطب الوقائي — إدارة الصحة المهنية",{b:1})+par("التقرير الشهري للمرور على المنشآت الصحية — "+m,{b:1,c:1,z:32})+par("عدد المنشآت التي تم المرور عليها هذا الشهر: "+L.length+" — متوسط التقييم: "+avgAll+"%",{c:1})+tbl+par("تحريراً في "+fd(td()),{});
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/><w:bidi/></w:sectPr></w:body></w:document>`;
+ await saveFile("تقرير_شهري_"+m+".docx",zip([{name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},{name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},{name:"word/document.xml",data:doc}]),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+ $("msg2").textContent="تم تنزيل التقرير الشهري ("+L.length+" منشأة)"}catch(e){$("msg2").textContent="تعذر إنشاء التقرير الشهري"}};
+phInit().then(()=>{try{paintList();paintCust();renderSaved()}catch(e){}});
+</script>
