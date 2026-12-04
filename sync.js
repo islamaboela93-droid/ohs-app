@@ -3,7 +3,7 @@
  var cfg=window.OHS_FIREBASE; if(!cfg||!cfg.apiKey||!window.firebase)return;
  var KEYS=['ohs','ohsF','ohssc','ohsdb'], TS='ohs-sync-ts', LAST='ohs-sync-last';
  firebase.initializeApp(cfg); var auth=firebase.auth(), db=firebase.firestore();
- var ui=document.createElement('button'); ui.style.cssText='position:fixed;bottom:8px;right:8px;z-index:999;font:12px sans-serif;padding:6px 10px;border-radius:14px;border:1px solid #0f766e;background:#fff;color:#0f766e';
+ var ui=document.createElement('button'); ui.style.cssText='position:fixed;bottom:8px;right:8px;z-index:999;font:12px sans-serif;padding:6px 10px;border-radius:14px;border:1px solid #4b5563;background:#fff;color:#4b5563';
  document.body.appendChild(ui); function st(t){ui.textContent=t}
  var ref=null, timer=null;
  function snap(){var o={};KEYS.forEach(function(k){o[k]=localStorage.getItem(k)});return o}
