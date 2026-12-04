@@ -9,7 +9,8 @@
  function snap(){var o={};KEYS.forEach(function(k){o[k]=localStorage.getItem(k)});return o}
  function sig(o){return JSON.stringify(o)}
  function push(){ if(!ref)return; var o=snap(), ts=Date.now(); if(sig(o).length>900000){st('البيانات كبيرة على المزامنة');return}
-  ref.set({data:o,ts:ts,device:navigator.userAgent.slice(0,60)}).then(function(){localStorage.setItem(TS,String(ts));localStorage.setItem(LAST,sig(o));st('تمت المزامنة ✔')}).catch(function(){st('فشل المزامنة')}) }
+  ref.set({data:o,ts:ts,device:navigator.userAgent.slice(0,60)}).then(function(){localStorage.setItem(TS,String(ts));localStorage.setItem(LAST,sig(o));localStorage.setItem('ohs-sync-at',String(Date.now()));st(okTxt())}).catch(function(){st('فشل المزامنة')}) }
+ function okTxt(){var d=new Date();return 'تمت المزامنة ✔ '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
  function arr(v){try{var a=JSON.parse(v||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
  function hasData(o){return arr(o.ohsdb).length>0||!!o.ohsF||!!o.ohs}
  function mergeDb(a,b){var m={};a.concat(b).forEach(function(r){if(r&&r.id&&(!m[r.id]||(r.ts||0)>=(m[r.id].ts||0)))m[r.id]=r});return Object.keys(m).map(function(k){return m[k]})}
@@ -18,13 +19,14 @@
   var dirty=last===null?hasData(loc):sig(loc)!==last;
   if(d.exists&&d.data().ts>lts){
     var r=d.data().data||{};
+    if(hasData(loc)){try{localStorage.setItem('ohs-snap-pre',JSON.stringify({ts:Date.now(),why:'sync',db:localStorage.getItem('ohsdb')}))}catch(e){}}
     if(!dirty){ KEYS.forEach(function(k){if(r[k]!=null)localStorage.setItem(k,r[k]);else localStorage.removeItem(k)});
       localStorage.setItem(TS,String(d.data().ts));localStorage.setItem(LAST,sig(snap())); location.reload(); return }
     /* local edits not yet synced: merge facilities by id (newer wins), keep local for the rest */
     localStorage.setItem('ohsdb',JSON.stringify(mergeDb(arr(r.ohsdb),arr(loc.ohsdb))));
     ['ohs','ohsF','ohssc'].forEach(function(k){if(loc[k]==null&&r[k]!=null)localStorage.setItem(k,r[k])});
     localStorage.setItem(TS,String(d.data().ts)); push(); setTimeout(function(){location.reload()},1500); return }
-  if(dirty||!d.exists) push(); else st('تمت المزامنة ✔') }).catch(function(){st('فشل المزامنة')}) }
+  if(dirty||!d.exists) push(); else {localStorage.setItem('ohs-sync-at',String(Date.now()));st(okTxt())} }).catch(function(){st('فشل المزامنة')}) }
  function loop(){ clearInterval(timer); timer=setInterval(function(){ if(navigator.onLine&&sig(snap())!==localStorage.getItem(LAST))push() },8000); if(!window.__ohsL){window.__ohsL=1;window.addEventListener('online',function(){ref&&pull()});document.addEventListener('visibilitychange',function(){if(!document.hidden&&ref&&navigator.onLine)pull()})} }
  function login(){ var e=prompt('إيميل المزامنة'),p=e&&prompt('كلمة المرور'); if(!e||!p)return;
   auth.signInWithEmailAndPassword(e,p).catch(function(e){alert(e&&(e.code=='auth/network-request-failed')?'مفيش إنترنت':'بيانات الدخول غير صحيحة')}) }
