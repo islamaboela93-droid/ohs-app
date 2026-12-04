@@ -56,6 +56,7 @@ input,select{font:inherit;width:100%;padding:9px;margin:4px 0 8px;border:1px sol
 textarea.ta{font:inherit;width:100%;min-height:220px;padding:9px;margin:4px 0 8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);direction:ltr;text-align:left;font-family:monospace;font-size:13px}
 .note{font-size:13px;color:var(--w);background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px 10px;margin:8px 0}
 .vc{display:flex;flex-wrap:wrap;gap:12px 8px;margin:8px 0}.vg{width:74px;text-align:center;font-size:11px;line-height:1.3}.vb{height:160px;padding-top:14px;box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;gap:3px;border-bottom:2px solid var(--m)}.vo{position:relative;flex:1;min-width:0}.vo small{position:absolute;left:-4px;right:-4px;text-align:center;font-size:9px;line-height:12px;margin-bottom:1px;white-space:nowrap}.vo i{position:absolute;bottom:0;left:0;right:0;border-radius:3px 3px 0 0;min-height:1px}.vg span{display:block;margin-top:3px}
+.ths{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ths:empty{display:none}.ths img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--p);cursor:pointer}
 .cam{margin-top:4px;min-height:34px;font-size:14px}
 .inote{margin-top:4px;width:100%;box-sizing:border-box}
 .alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
@@ -223,7 +224,7 @@ const CPS=new Set();
 const nz=s=>String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().trim();
 let IQ="";
 function paintList(){let h="",p0="",g0="";const fq=nz(IQ),V=fq?I.filter(x=>nz(x.l).includes(fq)):I;
-V.forEach(x=>{if(x.pt!=p0){if(p0)h+=`</div>`;p0=x.pt;const c=!fq&&CPS.has(p0);h+=`<h2 class="cph" role="button" tabindex="0" aria-expanded="${c?"false":"true"}" data-p="${p0}"><span class="ar">${c?"◂":"▾"}</span>${p0}</h2><div${c?" hidden":""}><button type="button" class="gh" style="width:auto;min-height:34px;padding:0 12px;font-size:13px;margin:0 0 8px" data-fill="${p0}">✔ كل بنود القسم سليمة</button>`}if(x.g!=g0){g0=x.g;if(g0)h+=`<h3>${g0}</h3>`}h+=`<div class="it${(x.p!=null||x.kid)?' kid':''}" data-i="${x.id}"><div class="l">${x.l} ${isNU()?"":`<small>(${x.m})</small>`}${HRI(x)?' <span class="hi">⚠ عالي الخطورة</span>':""}</div><div class="os">${bt(x)}</div>${window.noteInp?noteInp(x):""}<button type="button" class="cam" data-cam="${x.id}" title="إضافة صورة توثيقية للبند">📷${window.phCnt&&phCnt(x)?" "+phCnt(x):""}</button></div>`});
+V.forEach(x=>{if(x.pt!=p0){if(p0)h+=`</div>`;p0=x.pt;const c=!fq&&CPS.has(p0);h+=`<h2 class="cph" role="button" tabindex="0" aria-expanded="${c?"false":"true"}" data-p="${p0}"><span class="ar">${c?"◂":"▾"}</span>${p0}</h2><div${c?" hidden":""}><button type="button" class="gh" style="width:auto;min-height:34px;padding:0 12px;font-size:13px;margin:0 0 8px" data-fill="${p0}">✔ كل بنود القسم سليمة</button>`}if(x.g!=g0){g0=x.g;if(g0)h+=`<h3>${g0}</h3>`}h+=`<div class="it${(x.p!=null||x.kid)?' kid':''}" data-i="${x.id}"><div class="l">${x.l} ${isNU()?"":`<small>(${x.m})</small>`}${HRI(x)?' <span class="hi">⚠ عالي الخطورة</span>':""}</div><div class="os">${bt(x)}</div>${window.noteInp?noteInp(x):""}<button type="button" class="cam" data-cam="${x.id}" title="إضافة صورة توثيقية للبند">📷${window.phCnt&&phCnt(x)?" "+phCnt(x):""}</button><div class="ths" data-ths="${x.id}">${window.phStrip?phStrip(x.id):""}</div></div>`});
 if(p0)h+=`</div>`;$("list").innerHTML=h||'<div class="empty">لا توجد بنود مطابقة للبحث.</div>'}
 $("list").addEventListener("click",e=>{const fb=e.target.closest("button[data-fill]");if(!fb)return;const p=fb.dataset.fill,prev={};
  I.forEach(x=>{if(x.pt!==p)return;prev[x.id]=S.a[x.id];const k=x.o.findIndex(o=>o.f>=1);S.a[x.id]=k<0?0:k});
@@ -329,7 +330,7 @@ $("save").onclick=async()=>{useI();
  if(!id&&dup&&confirm("يوجد تقييم محفوظ سابق لنفس المنشأة بنفس الإدارة.\nموافق = تحديث التقييم السابق\nإلغاء = حفظها كزيارة جديدة مستقلة"))id=dup.id;
  const old=DB.find(r=>r.id===id),done=Object.keys(S.a).length;
  let geo=old&&old.geo?old.geo:null;
- if(!old){try{const r=await geoGet();if(r&&r.p)geo=r.p;else geoNote(r&&r.e)}catch(e){geoNote("na")}}
+ if(!(old&&old.geo)){try{const r=await geoGet();if(r&&r.p)geo=r.p;else geoNote(r&&r.e)}catch(e){geoNote("na")}}
  const rec={name:n,adm,t:S.t||"u",nu:isNU()?1:0,pc:pcU(),mn:(S.mn||"").trim(),mp:(S.mp||"").trim(),date:S.d||"",sc:colScores(S.a),a:S.a,ord:old?old.ord:Date.now(),ts:Date.now(),hr:Object.assign({},S.hr),ho:(S.ho||"").trim(),nt:Object.assign({},S.nt||{}),cust:(S.cust||[]).map(c=>Object.assign({},c)),geo:geo,...(old&&old.fu?{fu:old.fu}:{})};
  id=id||"f"+Date.now().toString(36);
  try{await putRec(id,rec);S.eid=id;S.geo=geo;sv();if(window.phMigrate)await phMigrate(id);
@@ -898,14 +899,18 @@ async function phImport(arr){let failed=0;for(const p of arr){if(!p||!p.id||!p.d
 function phShrink(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1280;let w=img.width,h=img.height;
  if(w>M||h>M){const r=Math.min(M/w,M/h);w=Math.round(w*r);h=Math.round(h*r)}
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
- URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",0.6))};img.onerror=rej;img.src=URL.createObjectURL(f)})}
+ URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",0.6))};img.onerror=()=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result));fr.onerror=rej;fr.readAsDataURL(f)};img.src=URL.createObjectURL(f)})}
 function lblOf(id){const x=I.find(y=>y.id===id);if(x)return x.l;const c=(S.cust||[]).find(z=>z.id===id);return c?c.t:""}
+function phStrip(id){return PHOTOS.filter(p=>p.fid===curFid()&&p.iid===id).sort((a,b)=>a.ts-b.ts).map(p=>'<img class="th" src="'+p.data+'" alt="" data-pv="'+p.id+'">').join("")}
+function phRefresh(id){document.querySelectorAll('[data-ths="'+id+'"]').forEach(e=>{e.innerHTML=phStrip(id)});document.querySelectorAll('button.cam[data-cam="'+id+'"],button.cam[data-ccam="'+id+'"]').forEach(b=>{b.textContent="📷"+(phCnt({id})?" "+phCnt({id}):"")})}
+function phToast(t){let d=document.getElementById("phtoast");if(!d){d=document.createElement("div");d.id="phtoast";d.style.cssText="position:fixed;bottom:70px;left:12px;right:12px;z-index:2000;background:#1b2430;color:#fff;padding:12px 14px;border-radius:12px;text-align:center;font-size:15px;direction:rtl";document.body.appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},3500)}
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.th[data-pv]");if(!im)return;e.stopPropagation();$("phvi").src=im.src;$("phv").hidden=false},true);
 function phOpen(i){phItem=i;$("phf").click()}
 $("phf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||phItem==null)return;
  try{const data=await phShrink(f),il=lblOf(phItem);
   await phPut({fid:curFid(),iid:phItem,il,d:S.d||td(),ts:Date.now(),data});
-  const btn=document.querySelector('button.cam[data-cam="'+phItem+'"],button.cam[data-ccam="'+phItem+'"]');if(btn)btn.textContent="📷 "+phCnt({id:phItem});
-  $("msg").textContent="تم حفظ الصورة في ألبوم المنشأة"}catch(er){const q=er&&(er.name=="QuotaExceededError"||er.name=="NS_ERROR_DOM_QUOTA_REACHED");$("msg").textContent=q?"لم تُحفظ الصورة: مساحة التخزين ممتلئة. احذف صوراً قديمة أو نزّل نسخة احتياطية ثم جرّب تاني":"لم تُحفظ الصورة: تعذر التخزين على الجهاز. جرّب مرة أخرى"}};
+  phRefresh(phItem);
+  $("msg").textContent="تم حفظ الصورة في ألبوم المنشأة";phToast("✅ تم حفظ الصورة تحت البند")}catch(er){const q=er&&(er.name=="QuotaExceededError"||er.name=="NS_ERROR_DOM_QUOTA_REACHED");phToast(q?"لم تُحفظ الصورة: مساحة التخزين ممتلئة":"لم تُحفظ الصورة، جرّب مرة أخرى");$("msg").textContent=q?"لم تُحفظ الصورة: مساحة التخزين ممتلئة. احذف صوراً قديمة أو نزّل نسخة احتياطية ثم جرّب تاني":"لم تُحفظ الصورة: تعذر التخزين على الجهاز. جرّب مرة أخرى"}};
 function phAlbum(fid){curAlb=fid;const r=DB.find(x=>x.id===fid),ps=PHOTOS.filter(p=>p.fid===fid).sort((a,b)=>b.ts-a.ts);
  $("phdt").textContent="ألبوم الصور: "+(r?r.name:"");
  $("phdl").innerHTML=ps.length?'<div class="alb">'+ps.map(p=>'<figure><img src="'+p.data+'" data-v="'+p.id+'" alt=""><figcaption>'+esc(p.il||"")+'<br><small>'+fd(p.d||"")+'</small></figcaption><button class="dn" data-del="'+p.id+'" style="width:100%">حذف</button></figure>').join("")+"</div>":'<div class="empty">لا توجد صور محفوظة لهذه المنشأة بعد.<br>استخدم زرار 📷 جنب أي بند أثناء التقييم.</div>';
@@ -918,7 +923,7 @@ $("phdl").onclick=async e=>{const v=e.target.closest("img[data-v]"),d=e.target.c
   await phDel(d.dataset.del);phAlbum(curAlb)}};
 let CSV="n";
 function paintCust(){const w=$("cst");if(!w)return;const L=S.cust||[];
- w.innerHTML=L.map(c=>'<div class="it"><div class="l">'+esc(c.t)+' <small style="font-weight:700;color:'+(c.sev=="h"?"var(--r)":"var(--m)")+'">'+(c.sev=="h"?"⚠ عالي الخطورة":c.sev=="m"?"متوسطة":"عادية")+'</small></div><input class="inote" data-cn="'+c.id+'" placeholder="ملاحظة عن السلبية (اختياري)" value="'+String(c.nt||"").replace(/"/g,"&quot;")+'"><button type="button" class="cam" data-ccam="'+c.id+'" title="إضافة صورة توثيقية للسلبية">📷'+(phCnt({id:c.id})?" "+phCnt({id:c.id}):"")+'</button><button type="button" class="dn" data-cdel="'+c.id+'" style="width:auto">حذف</button></div>').join("")}
+ w.innerHTML=L.map(c=>'<div class="it"><div class="l">'+esc(c.t)+' <small style="font-weight:700;color:'+(c.sev=="h"?"var(--r)":"var(--m)")+'">'+(c.sev=="h"?"⚠ عالي الخطورة":c.sev=="m"?"متوسطة":"عادية")+'</small></div><input class="inote" data-cn="'+c.id+'" placeholder="ملاحظة عن السلبية (اختياري)" value="'+String(c.nt||"").replace(/"/g,"&quot;")+'"><button type="button" class="cam" data-ccam="'+c.id+'" title="إضافة صورة توثيقية للسلبية">📷'+(phCnt({id:c.id})?" "+phCnt({id:c.id}):"")+'</button><div class="ths" data-ths="'+c.id+'">'+phStrip(c.id)+'</div><button type="button" class="dn" data-cdel="'+c.id+'" style="width:auto">حذف</button></div>').join("")}
 $("adc").onclick=()=>{CSV="n";$("ct").value="";$("cnt2").value="";$("cerr").textContent="";document.querySelectorAll("#csev button").forEach(b=>b.className=b.dataset.v=="n"?"on w":"");$("cdlg").hidden=false};
 $("csev").onclick=e=>{const b=e.target.closest("button");if(!b)return;CSV=b.dataset.v;document.querySelectorAll("#csev button").forEach(x=>x.className=x===b?(CSV=="h"?"on r":CSV=="m"?"on w":"on g"):"")};
 $("cno").onclick=()=>{$("cdlg").hidden=true};
@@ -3161,4 +3166,20 @@ function geoBlock(g){if(!g||g.lat==null)return "";var k=plKey(g),t=PLC[k];
  $("tH").onclick=window.openHome;
  window.openHome();
 })();
- </script>
+
+/* ===== موقع التقرير: تحديد الموقع وقت إنشاء التقرير لو مش متسجل ===== */
+(function(){
+ var _b=build;
+ function note(t,bad){var r=$("rep");if(!r)return;var n=document.getElementById("geoN");if(!n){n=document.createElement("div");n.id="geoN";n.className="no";n.style.cssText="margin:8px 0;padding:10px;border-radius:10px;text-align:center;font-size:14px";var f=r.querySelector(".hd");r.insertBefore(n,f||r.firstChild.nextSibling)}
+  n.style.background=bad?"#fdecee":"#e8f1fb";n.style.color=bad?"#c8102e":"#0b5fa5";n.textContent=t}
+ build=function(w){_b(w);
+  if(S.geo||window.__geoBusy)return;window.__geoBusy=1;note("⏳ جارٍ تحديد الموقع لإضافته للتقرير...");
+  geoGet().then(function(r){window.__geoBusy=0;
+   if(r&&r.p){S.geo=r.p;try{sv()}catch(e){}
+    var rec=S.eid&&DB.find(function(x){return x.id===S.eid});
+    if(rec&&!rec.geo){try{var c=Object.assign({},rec);delete c.id;c.geo=r.p;putRec(S.eid,c)}catch(e){}}
+    _b(w)}
+   else{var e=r&&r.e;note(e===1?"⚠ لم يُسجَّل الموقع: إذن الموقع مرفوض. فعّل إذن الموقع للتطبيق من إعدادات الهاتف ثم أعد فتح التقرير.":"⚠ لم يُسجَّل الموقع في هذا التقرير: تأكد من تشغيل GPS وجرّب في مكان مفتوح ثم أعد فتح التقرير.",1)}
+  }).catch(function(){window.__geoBusy=0})};
+})();
+</script>
